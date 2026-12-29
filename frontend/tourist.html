@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#237a55">
+  <meta name="description" content="Explore the natural and cultural attractions of Bertoua, Cameroon.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>Xplorea | Explore Bertoua</title>
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="visit.html" aria-label="Xplorea home">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="images/logo.svg" alt="" width="40" height="40">
+      </span>
+      <span class="brand-name" translate="no"><b>X</b>plorea</span>
+    </a>
+
+    <form class="search-form" id="site-search-form" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+        <path d="m16 16 4.2 4.2"></path>
+      </svg>
+      <input id="site-search" type="search" placeholder="Search places, hotels, restaurants..." aria-label="Search places">
+      <button class="search-submit" type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link" href="visit.html">Home</a>
+      <a class="nav-link nav-link-active" href="#sites" data-nav-filter="all">Sites</a>
+      <a class="nav-link" href="#sites" data-nav-filter="hotel">Hotels</a>
+      <a class="nav-link" href="#sites" data-nav-filter="guide">Guides</a>
+    </nav>
+
+    <div class="vb-end"><div data-vb-tools></div><div data-vb-account></div></div>
+  </header>
+
+  <main class="dashboard" id="explore">
+    <aside class="explore-panel" aria-label="Explore attractions">
+      <section class="my-strip" id="my-strip" hidden>
+        <span id="my-picture"></span>
+        <strong id="my-name" translate="no"></strong>
+        <div class="my-strip-links">
+          <button class="view-map-button" type="button" data-open-profile>My profile</button>
+          <a class="view-map-button" href="my-bookings.html">My bookings</a>
+        </div>
+      </section>
+      <section class="panel-intro">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> EAST REGION, CAMEROON</p>
+          <h1>Explore Bertoua</h1>
+          <p class="panel-subtitle">Find your next unforgettable place.</p>
+        </div>
+        <span class="sun-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"></circle><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6.1 6.1 9 9m14 14 2.9 2.9m0-19.8L23 9M9 23l-2.9 2.9"></path></svg>
+        </span>
+      </section>
+
+      <section class="recommend-card" id="recommendations" aria-labelledby="recommend-title">
+        <div class="recommend-heading">
+          <span class="recommend-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"></path><path d="m19 15 .9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9L19 15Z"></path></svg>
+          </span>
+          <div>
+            <h2 id="recommend-title">Made for you</h2>
+            <p>Get a little inspiration for your trip</p>
+          </div>
+        </div>
+        <form class="recommend-form" id="recommend-form">
+          <label class="field-label" for="interest-select">What are you interested in?</label>
+          <div class="select-wrap">
+            <select id="interest-select" name="interest">
+              <option value="">Choose an interest</option>
+              <option value="nature">Nature &amp; wildlife</option>
+              <option value="culture">Culture &amp; heritage</option>
+              <option value="adventure">Adventure</option>
+              <option value="relaxation">Relaxation</option>
+              <option value="food">Food &amp; local life</option>
+            </select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"></path></svg>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="field-label" for="budget-select">Your budget</label>
+              <div class="select-wrap">
+                <select id="budget-select" name="budget">
+                  <option value="">Any budget</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Moderate</option>
+                  <option value="high">Flexible</option>
+                </select>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"></path></svg>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="duration-select">Time available</label>
+              <div class="select-wrap">
+                <select id="duration-select" name="duration">
+                  <option value="">Any duration</option>
+                  <option value="short">A few hours</option>
+                  <option value="half-day">Half a day</option>
+                  <option value="full-day">A full day</option>
+                  <option value="multi-day">More than a day</option>
+                </select>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"></path></svg>
+              </div>
+            </div>
+          </div>
+          <button class="recommend-button" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"></path></svg>
+            Recommend for me
+          </button>
+          <p class="recommend-feedback" id="recommend-feedback" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="sites-section" id="sites">
+        <div class="sites-heading">
+          <div>
+            <h2>Places to discover</h2>
+            <p><span id="site-count">0</span> places around Bertoua</p>
+          </div>
+          <button class="sort-button" id="sort-button" type="button" aria-label="Sort places">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"></path></svg>
+          </button>
+        </div>
+
+        <div class="filter-list" id="category-filters" role="group" aria-label="Filter places by category">
+          <button class="filter-chip is-active" type="button" data-category="all" aria-pressed="true">All places</button>
+          <button class="filter-chip" type="button" data-category="natural" aria-pressed="false">Nature</button>
+          <button class="filter-chip" type="button" data-category="culture" aria-pressed="false">Culture</button>
+          <button class="filter-chip" type="button" data-category="hotel" aria-pressed="false">Hotels</button>
+          <button class="filter-chip" type="button" data-category="restaurant" aria-pressed="false">Restaurants</button>
+          <button class="filter-chip" type="button" data-category="guide" aria-pressed="false">Guides</button>
+        </div>
+
+        <div class="site-list" id="site-list" aria-live="polite">
+          <div class="loading-state" id="sites-loading">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Finding places to explore...</span>
+          </div>
+        </div>
+        <p class="empty-state" id="sites-empty" hidden>No places match your search. Try another category or search term.</p>
+      </section>
+    </aside>
+
+    <section class="map-panel" aria-label="Map of attractions around Bertoua">
+      <div id="map" role="application" aria-label="Interactive map showing places around Bertoua"></div>
+      <div class="map-location-pill">
+        <span class="location-pulse" aria-hidden="true"></span>
+        <span>Bertoua, Cameroon</span>
+      </div>
+      <button class="map-pin-button" id="pin-button" type="button" aria-pressed="false">Add pin</button>
+      <button class="map-locate-button" id="locate-button" type="button" aria-label="Center map on my location" title="My location">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path><circle cx="12" cy="12" r="8"></circle></svg>
+      </button>
+      <div class="map-attribution-note">Explore places near you</div>
+    </section>
+  </main>
+
+  <button class="chat-launcher" id="chat-launcher" type="button" aria-label="Open Xplorea chat" aria-expanded="false" aria-controls="chat-panel">
+    <svg class="chat-launcher-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"></path><path d="M8 11h.01M12 11h.01M16 11h.01"></path></svg>
+    <span>Ask Xplorea</span>
+  </button>
+
+  <section class="chat-panel" id="chat-panel" aria-label="Chat with Xplorea" aria-hidden="true">
+    <header class="chat-header">
+      <span class="chat-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2 14 9l7 3-7 2-2 8-2-8-7-2 7-3 2-7Z"></path></svg>
+      </span>
+      <div class="chat-title">
+        <strong>Xplorea</strong>
+        <span><i></i> Here to help you explore</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </header>
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-message chat-message-ai">Hi there! I'm your Bertoua travel assistant. What would you like to discover?</div>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <label class="visually-hidden" for="chat-input">Your message</label>
+      <input id="chat-input" type="text" placeholder="Ask me about Bertoua..." autocomplete="off">
+      <button type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg>
+      </button>
+    </form>
+  </section>
+
+  <dialog class="vb-dialog" id="reviews-dialog" aria-labelledby="reviews-title">
+    <div class="vb-dialog-heading">
+      <div>
+        <h2 id="reviews-title" translate="no"></h2>
+        <p id="reviews-count"></p>
+      </div>
+      <button class="vb-tool" type="button" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <ul class="vb-review-list" id="reviews-list"></ul>
+
+    <form id="review-form" hidden>
+      <fieldset class="vb-stars">
+        <legend>Your rating</legend>
+        <input type="radio" name="rating" id="star-5" value="5"><label for="star-5" aria-label="5 stars">★</label>
+        <input type="radio" name="rating" id="star-4" value="4"><label for="star-4" aria-label="4 stars">★</label>
+        <input type="radio" name="rating" id="star-3" value="3"><label for="star-3" aria-label="3 stars">★</label>
+        <input type="radio" name="rating" id="star-2" value="2"><label for="star-2" aria-label="2 stars">★</label>
+        <input type="radio" name="rating" id="star-1" value="1"><label for="star-1" aria-label="1 star">★</label>
+      </fieldset>
+      <label for="review-comment">Your comment</label>
+      <textarea id="review-comment" rows="3" maxlength="1000" placeholder="What did you like? What should visitors know?"></textarea>
+      <button class="vb-button" id="review-submit" type="submit">Send my review</button>
+    </form>
+    <div id="review-guest" hidden>
+      <p id="review-guest-text"></p>
+      <div class="vb-actions"><a class="vb-button" id="review-sign-in" href="login.html">Sign in</a></div>
+    </div>
+    <p id="review-status" role="status"></p>
+  </dialog>
+
+  <dialog class="vb-dialog" id="details-dialog" aria-labelledby="details-title">
+    <div class="vb-dialog-heading">
+      <div>
+        <h2 id="details-title" translate="no"></h2>
+        <p id="details-category"></p>
+      </div>
+      <button class="vb-tool" type="button" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <img class="details-image" id="details-image" alt="">
+    <p class="details-trip" id="details-trip" role="status"></p>
+    <p id="details-text" translate="no"></p>
+    <p id="details-price"></p>
+    <div class="vb-actions" id="details-actions"></div>
+    <form class="details-form" id="request-form" hidden>
+      <h3>Book here</h3>
+      <label for="request-date">Date</label>
+      <input id="request-date" type="date" required>
+      <label for="request-people">Number of people</label>
+      <select id="request-people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+      <label for="request-phone">Phone number</label>
+      <input id="request-phone" type="tel" autocomplete="tel" maxlength="40" pattern="[+0-9 .\(\)\-]{6,40}" placeholder="+237 6XX XX XX XX" required>
+      <label for="request-note">Message (optional)</label>
+      <textarea id="request-note" rows="2" maxlength="500"></textarea>
+      <button class="vb-button" type="submit">Send my booking</button>
+      <p id="request-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="vb-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="vb-dialog-heading">
+      <div>
+        <h2 id="contact-title" translate="no"></h2>
+        <p id="contact-text"></p>
+      </div>
+      <button class="vb-tool" type="button" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <strong id="contact-phone" translate="no"></strong>
+    <div class="vb-actions" id="contact-actions">
+      <a class="vb-button" id="contact-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="vb-button vb-button-plain" id="contact-call">Call</a>
+    </div>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/tourist.js" defer></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+backend/data
+backend/.env
+backup-*
+backend/test

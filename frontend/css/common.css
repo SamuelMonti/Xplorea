@@ -1,0 +1,247 @@
+/* Shared by every page: header buttons, account menu, pop-up windows, dark maps. */
+:root {
+  --vb-surface: #fff;
+  --vb-raised: #f3f6f3;
+  --vb-ink: #202a24;
+  --vb-muted: #5d6962;
+  --vb-line: #dde4df;
+  --vb-accent: #237a55;
+  --vb-star: #d98a0b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --vb-surface: #1a2620;
+  --vb-raised: #24322a;
+  --vb-ink: #e8efea;
+  --vb-muted: #a9b7ae;
+  --vb-line: #34443a;
+  --vb-accent: #2b8a60;
+  --vb-star: #f2b544;
+}
+
+[hidden] { display: none !important; }
+
+[data-vb-tools], .vb-end { display: flex; align-items: center; gap: 8px; }
+
+.vb-tool {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--vb-line);
+  border-radius: 9px;
+  color: var(--vb-ink);
+  background: var(--vb-surface);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+.vb-tool:hover { border-color: var(--vb-accent); }
+.vb-tool:focus-visible, .vb-signin:focus-visible, .vb-account-button:focus-visible,
+.vb-menu :focus-visible, .vb-dialog :focus-visible { outline: 3px solid #f5ad7f; outline-offset: 2px; }
+
+.vb-signin {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--vb-accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vb-account { position: relative; flex: 0 0 auto; }
+.vb-account-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.vb-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid var(--vb-accent);
+  border-radius: 50%;
+  color: #fff;
+  background: #526d5b;
+  font-size: 13px;
+  font-weight: 700;
+  object-fit: cover;
+}
+.vb-menu {
+  position: absolute;
+  z-index: 2000;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  width: 220px;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--vb-line);
+  border-radius: 12px;
+  color: var(--vb-ink);
+  background: var(--vb-surface);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 22%);
+  font-size: 14px;
+  text-align: left;
+}
+.vb-menu strong { overflow: hidden; padding: 8px 10px; text-overflow: ellipsis; }
+.vb-menu a, .vb-menu button {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.vb-menu a:hover, .vb-menu button:hover { background: var(--vb-raised); }
+.vb-menu-message { margin: 0; padding: 0 10px; color: var(--vb-muted); font-size: 13px; }
+.vb-menu-message:not(:empty) { padding-bottom: 8px; }
+
+/* Pop-up windows */
+.vb-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid var(--vb-line);
+  border-radius: 16px;
+  color: var(--vb-ink);
+  background: var(--vb-surface);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 30%);
+}
+.vb-dialog::backdrop { background: rgb(10 20 15 / 55%); }
+.vb-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.vb-dialog h2 { margin: 0; font-family: "Manrope", "Inter", sans-serif; font-size: 20px; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.vb-dialog p { margin: 4px 0 0; color: var(--vb-muted); font-size: 14px; line-height: 1.5; }
+.vb-dialog label, .vb-dialog legend { padding: 0; font-size: 14px; font-weight: 700; }
+.vb-dialog input:not([type="radio"]), .vb-dialog select, .vb-dialog textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--vb-line);
+  border-radius: 9px;
+  color: var(--vb-ink);
+  background: var(--vb-raised);
+  font: inherit;
+  font-size: 16px;
+}
+.vb-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid var(--vb-accent);
+  border-radius: 9px;
+  color: #fff;
+  background: var(--vb-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.vb-dialog label.vb-button { padding: 0 18px; }
+.vb-button-plain { color: var(--vb-ink); background: transparent; border-color: var(--vb-line); }
+.vb-button:disabled { opacity: .6; cursor: default; }
+.vb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.vb-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; margin: 4px 0 12px; padding: 0; border: 0; }
+.vb-stars input { position: absolute; opacity: 0; }
+.vb-stars label { padding: 0 3px; color: var(--vb-line); cursor: pointer; font-size: 32px; line-height: 1.2; }
+.vb-stars input:checked ~ label, .vb-stars label:hover, .vb-stars label:hover ~ label { color: var(--vb-star); }
+.vb-stars input:focus-visible + label { outline: 3px solid #f5ad7f; border-radius: 6px; }
+
+.vb-review-list { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.vb-review-list li { padding: 12px; border-radius: 10px; background: var(--vb-raised); font-size: 14px; }
+.vb-review-list .stars { color: var(--vb-star); }
+.vb-review-list time { color: var(--vb-muted); font-size: 12px; }
+.vb-review-list p { color: inherit; overflow-wrap: anywhere; }
+
+/* Dark maps */
+html[data-theme="dark"] .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+html[data-theme="dark"] .leaflet-container { background: #1b2420; }
+html[data-theme="dark"] :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-bar a, .leaflet-control-attribution) {
+  color: var(--vb-ink);
+  background: var(--vb-surface) !important;
+}
+html[data-theme="dark"] .leaflet-control-attribution a { color: #8fd0ae; }
+
+/* ---- Login / Sign up, notifications and animated messages ---- */
+[data-vb-account] { display: flex; align-items: center; gap: 8px; }
+.vb-signin-plain { color: var(--vb-ink); background: transparent; border: 1px solid var(--vb-line); }
+.vb-account-button { position: relative; }
+.vb-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border: 2px solid var(--vb-surface); border-radius: 50%; background: #d43c2c; }
+.vb-count { display: inline-block; min-width: 20px; margin-left: 8px; padding: 1px 6px; border-radius: 10px; color: #fff; background: #b93325; font-size: 12px; font-weight: 700; text-align: center; }
+
+.vb-toast {
+  position: fixed;
+  z-index: 3000;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  max-width: min(380px, calc(100vw - 40px));
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--vb-line);
+  border-left: 5px solid var(--vb-accent);
+  border-radius: 12px;
+  color: var(--vb-ink);
+  background: var(--vb-surface);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 24%);
+  font-size: 15px;
+  font-weight: 600;
+  animation: vb-toast-in .45s cubic-bezier(.2, 1.2, .4, 1), vb-fade-out .4s ease 4.6s forwards;
+}
+.vb-toast-error { border-left-color: #b93325; }
+.vb-toast-mark { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: var(--vb-accent); animation: vb-pop .5s .2s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.vb-toast-error .vb-toast-mark { background: #b93325; }
+
+.vb-offline { position: fixed; z-index: 3050; right: 0; bottom: 0; left: 0; padding: 14px 20px; color: #fff; background: #93400f; font-size: 15px; line-height: 1.5; text-align: center; }
+
+.vb-popup { position: fixed; z-index: 3100; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(10 20 15 / 55%); animation: vb-page-in .25s ease; }
+.vb-popup-card { position: relative; display: grid; width: min(400px, 100%); justify-items: center; gap: 12px; padding: 32px 26px; overflow: hidden; border-radius: 18px; color: var(--vb-ink); background: var(--vb-surface); box-shadow: 0 24px 70px rgb(0 0 0 / 35%); text-align: center; animation: vb-toast-in .4s cubic-bezier(.2, 1.2, .4, 1); }
+.vb-popup-card strong { font-size: 19px; line-height: 1.35; }
+.vb-popup-card p { margin: 0; color: var(--vb-muted); font-size: 15px; line-height: 1.5; }
+.vb-popup .vb-toast-mark { width: 54px; height: 54px; font-size: 26px; }
+.vb-popup-time { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: var(--vb-accent); transform-origin: left; animation: vb-popup-time 3s linear forwards; }
+@keyframes vb-popup-time { to { transform: scaleX(0); } }
+
+@keyframes vb-toast-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes vb-pop { from { transform: scale(0); } }
+@keyframes vb-fade-out { to { opacity: 0; } }
+@keyframes vb-page-in { from { opacity: 0; } }
+
+/* Fade on every page. No transform here: it would break sticky and fixed elements. */
+body { animation: vb-page-in .5s ease; }
+.vb-reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease var(--vb-delay, 0ms), transform .7s ease var(--vb-delay, 0ms); }
+.vb-reveal.is-shown { opacity: 1; transform: none; }
+.vb-dialog[open] { animation: vb-toast-in .3s ease; }
+@media (prefers-reduced-motion: reduce) {
+  body, .vb-toast, .vb-toast-mark, .vb-dialog[open], .vb-popup, .vb-popup-card, .vb-popup-time { animation: none; }
+  .vb-reveal { opacity: 1; transform: none; transition: none; }
+}
+@media print { .vb-reveal { opacity: 1; transform: none; } }
+
+/* My profile */
+.vb-profile-top { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.vb-profile-picture .vb-avatar { width: 92px; height: 92px; font-size: 28px; }
+.vb-dialog .vb-profile-top label { font-size: 14px; }
+.vb-dialog input.vb-hidden-file { position: absolute; width: 1px; min-height: 0; height: 1px; margin: 0; padding: 0; opacity: 0; }
+.vb-hidden-file:focus-visible + label { outline: 3px solid #f5ad7f; outline-offset: 2px; }

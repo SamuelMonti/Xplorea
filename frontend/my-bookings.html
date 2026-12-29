@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214f3a">
+  <meta name="description" content="Your bookings and waiting lists.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>My bookings – Xplorea</title>
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+
+<body class="vb-page">
+  <header data-vb-nav></header>
+  <script src="js/nav.js"></script>
+
+  <main class="vb-wrap vb-main">
+    <h1>My bookings</h1>
+    <section id="waiting-part" hidden><h2>Waiting list</h2><div class="vb-list" id="waiting"></div></section>
+    <section><h2>Guided visits</h2><div class="vb-list" id="bookings"></div></section>
+    <section id="business-part" hidden><h2>Hotels, restaurants and partners</h2><div class="vb-list" id="business"></div></section>
+    <section id="notes-part" hidden><h2>Notifications</h2><div class="vb-list" id="notes"></div></section>
+  </main>
+
+  <footer class="vb-foot">
+    <div class="vb-wrap">
+      <strong>Xplorea</strong>
+      <span>Discover more. Travel thoughtfully. Support local.</span>
+      <a href="signup.html?role=partner">For partners</a>
+    </div>
+  </footer>
+
+  <script src="js/parts.js"></script>
+  <script src="js/my-bookings.js"></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

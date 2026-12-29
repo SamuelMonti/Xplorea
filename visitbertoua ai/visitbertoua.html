@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Sign in or join | VisitBertoua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #214f3a;
+      --green-dark: #163a2a;
+      --orange: #e7834e;
+      --cream: #f8f6ef;
+      --ink: #1d2922;
+      --muted: #68746c;
+      --line: #e8e7df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, .92fr) 1.08fr;
+    }
+
+    .visual {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      min-height: 100vh;
+      padding: clamp(30px, 6vw, 72px);
+      overflow: hidden;
+      color: white;
+      background:
+        linear-gradient(0deg, rgba(13, 36, 25, .82), rgba(13, 36, 25, .05) 80%),
+        url("https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1400&q=85")
+        center / cover;
+    }
+
+    .visual-content { max-width: 470px; }
+
+    .brand {
+      position: absolute;
+      top: 30px;
+      left: clamp(30px, 6vw, 72px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      font: 800 20px Manrope, sans-serif;
+      letter-spacing: -.6px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--orange);
+      color: white;
+    }
+
+    .eyebrow {
+      margin-bottom: 14px;
+      color: #ffd1b4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .visual h1 {
+      margin: 0 0 14px;
+      font: 800 clamp(38px, 5vw, 62px)/1.07 Manrope, sans-serif;
+      letter-spacing: -2.8px;
+    }
+
+    .visual p {
+      max-width: 410px;
+      margin: 0;
+      color: rgba(255,255,255,.82);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .form-side {
+      display: grid;
+      place-items: center;
+      padding: 45px 24px;
+    }
+
+    .auth-card {
+      width: min(100%, 470px);
+      padding: clamp(25px, 4vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 18px 55px rgba(27, 47, 35, .08);
+    }
+
+    .mobile-brand {
+      display: none;
+      margin-bottom: 30px;
+      color: var(--green);
+      font: 800 19px Manrope, sans-serif;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 8px;
+      font: 800 30px/1.2 Manrope, sans-serif;
+      letter-spacing: -1px;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 24px;
+      padding: 5px;
+      border-radius: 11px;
+      background: #f1f2ed;
+    }
+
+    .tab {
+      min-height: 42px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      background: white;
+      color: var(--green);
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .field label,
+    .role-title {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 47px;
+      border: 1px solid #dfe2dc;
+      border-radius: 9px;
+      padding: 11px 13px;
+      outline: none;
+      background: white;
+      color: var(--ink);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(33,79,58,.1);
+    }
+
+    .password-wrap { position: relative; }
+
+    .password-wrap input { padding-right: 74px; }
+
+    .show-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .role-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .role-option { position: relative; }
+
+    .role-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .role-option label {
+      display: block;
+      min-height: 77px;
+      padding: 13px;
+      border: 1px solid #dfe2dc;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .role-option label strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    .role-option label span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .role-option input:checked + label {
+      border-color: var(--green);
+      background: #f3f7f2;
+      box-shadow: 0 0 0 2px rgba(33,79,58,.1);
+    }
+
+    .role-option input:focus-visible + label {
+      outline: 3px solid #f5ad7f;
+      outline-offset: 2px;
+    }
+
+    .partner-fields {
+      padding: 15px;
+      margin: 0 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fbfaf6;
+    }
+
+    .partner-fields[hidden] { display: none; }
+    .partner-fields .field:last-child { margin-bottom: 0; }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .remember input { accent-color: var(--green); }
+
+    .form-row a,
+    .terms a {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .submit-button {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-1px);
+      background: var(--green-dark);
+    }
+
+    .terms {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .status {
+      min-height: 21px;
+      margin: 14px 0 0;
+      color: var(--green);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .back-link:hover { color: var(--green); }
+
+    @media (max-width: 760px) {
+      .page { grid-template-columns: 1fr; }
+      .visual { display: none; }
+      .form-side { min-height: 100vh; padding: 24px 16px; }
+      .mobile-brand { display: inline-flex; align-items: center; gap: 9px; }
+      .auth-card { box-shadow: none; }
+    }
+
+    @media (max-width: 390px) {
+      .auth-card { padding: 23px 18px; }
+      .role-options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="visual" aria-label="VisitBertoua introduction">
+      <a class="brand" href="visit.html">
+        <span class="brand-mark">V</span>
+        VisitBertoua
+      </a>
+
+      <div class="visual-content">
+        <p class="eyebrow">Explore the East</p>
+        <h1>Your next story starts in Bertoua.</h1>
+        <p>
+          Join a community of travelers and local partners discovering
+          and sharing experiences in the East Region.
+        </p>
+      </div>
+    </section>
+
+    <section class="form-side">
+      <div class="auth-card">
+        <a class="mobile-brand" href="visit.html">
+          <span class="brand-mark">V</span>
+          VisitBertoua
+        </a>
+
+        <h2 id="form-title">Welcome back</h2>
+        <p class="intro" id="form-intro">Sign in to continue exploring Bertoua.</p>
+
+        <div class="tabs" role="tablist" aria-label="Account options">
+          <button
+            class="tab"
+            id="login-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="login-panel"
+          >Sign in</button>
+          <button
+            class="tab"
+            id="register-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="register-panel"
+          >Create account</button>
+        </div>
+
+        <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+          <form id="login-form">
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="password-wrap">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <button class="show-password" type="button" data-toggle="login-password">Show</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="remember">
+                <input type="checkbox" name="remember">
+                Remember me
+              </label>
+              <a href="mailto:hello@visitbertoua.com?subject=Password%20reset">Forgot password?</a>
+            </div>
+
+            <button class="submit-button" type="submit">Sign in</button>
+            <p class="status" id="login-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+          <form id="register-form">
+            <p class="role-title">I’m joining as a...</p>
+
+            <div class="role-options">
+              <div class="role-option">
+                <input id="role-visitor" name="role" type="radio" value="visitor" checked>
+                <label for="role-visitor">
+                  <strong>Visitor</strong>
+                  <span>Explore places and plan trips.</span>
+                </label>
+              </div>
+
+              <div class="role-option">
+                <input id="role-partner" name="role" type="radio" value="partner">
+                <label for="role-partner">
+                  <strong>Partner</strong>
+                  <span>Share your tourism business.</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="register-name">Full name</label>
+              <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+            </div>
+
+            <div class="field">
+              <label for="register-email">Email address</label>
+              <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="partner-fields" id="partner-fields" hidden>
+              <div class="field">
+                <label for="business-name">Business or organization name</label>
+                <input id="business-name" name="businessName" type="text" autocomplete="organization" placeholder="Your business name" disabled>
+              </div>
+
+              <div class="field">
+                <label for="business-type">Type of service</label>
+                <select id="business-type" name="businessType" disabled>
+                  <option value="">Choose a service</option>
+                  <option value="guide">Tour guide</option>
+                  <option value="accommodation">Accommodation</option>
+                  <option value="artisan">Artisan or crafts</option>
+                  <option value="restaurant">Restaurant or food</option>
+                  <option value="transport">Transport</option>
+                  <option value="other">Other tourism service</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="register-password">Password</label>
+              <div class="password-wrap">
+                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                <button class="show-password" type="button" data-toggle="register-password">Show</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="confirm-password">Confirm password</label>
+              <div class="password-wrap">
+                <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password again" required>
+                <button class="show-password" type="button" data-toggle="confirm-password">Show</button>
+              </div>
+            </div>
+
+            <button class="submit-button" type="submit">Create account</button>
+            <p class="terms">
+              By creating an account, you agree to our
+              <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.
+            </p>
+            <p class="status" id="register-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <a class="back-link" href="visit.html">← Back to VisitBertoua</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const loginTab = document.querySelector("#login-tab");
+    const registerTab = document.querySelector("#register-tab");
+    const loginPanel = document.querySelector("#login-panel");
+    const registerPanel = document.querySelector("#register-panel");
+    const formTitle = document.querySelector("#form-title");
+    const formIntro = document.querySelector("#form-intro");
+
+    function showPanel(panelName) {
+      const isLogin = panelName === "login";
+
+      loginPanel.hidden = !isLogin;
+      registerPanel.hidden = isLogin;
+      loginTab.setAttribute("aria-selected", String(isLogin));
+      registerTab.setAttribute("aria-selected", String(!isLogin));
+      formTitle.textContent = isLogin ? "Welcome back" : "Join VisitBertoua";
+      formIntro.textContent = isLogin
+        ? "Sign in to continue exploring Bertoua."
+        : "Create an account to plan your visit or share your local service.";
+    }
+
+    loginTab.addEventListener("click", () => showPanel("login"));
+    registerTab.addEventListener("click", () => showPanel("register"));
+
+    const roleInputs = document.querySelectorAll('input[name="role"]');
+    const partnerFields = document.querySelector("#partner-fields");
+    const businessName = document.querySelector("#business-name");
+    const businessType = document.querySelector("#business-type");
+
+    roleInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        const isPartner = input.value === "partner" && input.checked;
+        partnerFields.hidden = !isPartner;
+        businessName.disabled = !isPartner;
+        businessType.disabled = !isPartner;
+        businessName.required = isPartner;
+        businessType.required = isPartner;
+      });
+    });
+
+    document.querySelectorAll(".show-password").forEach((button) => {
+      button.addEventListener("click", () => {
+        const passwordInput = document.getElementById(button.dataset.toggle);
+        const shouldShow = passwordInput.type === "password";
+        passwordInput.type = shouldShow ? "text" : "password";
+        button.textContent = shouldShow ? "Hide" : "Show";
+        button.setAttribute("aria-label", `${shouldShow ? "Hide" : "Show"} password`);
+      });
+    });
+
+    document.querySelector("#login-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.querySelector("#login-status").textContent =
+        "Demo only: connect this form to your authentication service to sign in.";
+    });
+
+    document.querySelector("#register-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const password = document.querySelector("#register-password");
+      const confirmPassword = document.querySelector("#confirm-password");
+      const status = document.querySelector("#register-status");
+
+      if (password.value !== confirmPassword.value) {
+        confirmPassword.setCustomValidity("Passwords do not match.");
+        confirmPassword.reportValidity();
+        confirmPassword.addEventListener("input", () => confirmPassword.setCustomValidity(""), { once: true });
+        return;
+      }
+
+      const selectedRole = document.querySelector('input[name="role"]:checked').value;
+      status.textContent = selectedRole === "partner"
+        ? "Demo only: partner details are ready to connect to your registration service."
+        : "Demo only: visitor details are ready to connect to your registration service.";
+    });
+  </script>
+</body>
+</html>

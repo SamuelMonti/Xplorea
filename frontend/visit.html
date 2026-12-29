@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Discover Bertoua and the East Region of Cameroon. Find places, local makers, and trip inspiration with Xplorea.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>Xplorea — Find your way to the East</title>
+
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+
+  <link rel="stylesheet" href="css/site.css">
+
+  <style>
+    :root {
+      --green: #214f3a;
+      --green-dark: #163a2a;
+      --orange: #e7834e;
+      --cream: #f8f6ef;
+      --ink: #1d2922;
+      --muted: #68746c;
+      --line: #e8e7df;
+      --shadow: 0 16px 40px rgba(27, 47, 35, .1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    img { max-width: 100%; }
+
+    .wrap {
+      width: min(1160px, calc(100% - 44px));
+      margin: 0 auto;
+    }
+
+    .section-label {
+      margin: 0 0 10px;
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h2 {
+      margin-bottom: 12px;
+      font: 800 clamp(30px, 4vw, 43px)/1.15 Manrope, sans-serif;
+      letter-spacing: -1.7px;
+    }
+
+    .section-copy {
+      max-width: 560px;
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 18px;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: #d9713d;
+    }
+
+    .button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #f5ad7f;
+      outline-offset: 3px;
+    }
+
+    /* Brand in the footer */
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+      font: 800 20px Manrope, sans-serif;
+      letter-spacing: -.7px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 12px;
+
+    }
+    .brand-mark img { display: block; width: 100%; height: 100%; }
+
+    /* Hero */
+    .hero {
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      color: white;
+      background: #0e2319;
+    }
+
+    .hero-images, .hero-images::after, .hero-image { position: absolute; inset: 0; }
+    .hero-images::after {
+      content: "";
+      background: linear-gradient(90deg, rgba(14, 35, 25, .86), rgba(14, 35, 25, .55) 58%, rgba(14, 35, 25, .25));
+    }
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    .hero-image.is-active { opacity: 1; }
+
+    /* All five texts share one place, so the page never jumps when they change. */
+    .hero-texts { display: grid; }
+    .hero-text {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .7s ease, transform .7s ease, visibility .7s;
+    }
+    .hero-text.is-active { visibility: visible; opacity: 1; transform: none; }
+
+    .hero-controls { display: flex; align-items: center; margin: 16px 0 0 -10px; }
+    .hero-controls button {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: white;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .hero-dot::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border: 2px solid white;
+      border-radius: 50%;
+    }
+    .hero-dot.is-active::before { background: var(--orange); border-color: var(--orange); }
+    .hero-controls button:focus-visible { outline: 3px solid #f5ad7f; border-radius: 8px; }
+
+
+    .hero-content {
+      position: relative;
+      padding: 72px 0 64px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #ffe0c4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .hero-title {
+      max-width: 690px;
+      margin: 20px 0 17px;
+      font: 800 clamp(46px, 7vw, 78px)/1.04 Manrope, sans-serif;
+      letter-spacing: -4px;
+    }
+
+    .hero-copy {
+      max-width: 510px;
+      color: rgba(255,255,255,.86);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 600px;
+      margin-top: 30px;
+      padding: 9px 10px 9px 18px;
+      border-radius: 13px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    .search-icon {
+      color: var(--orange);
+      font-size: 21px;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 14px;
+    }
+
+    .search input:focus-visible { outline: 0; }
+
+    .hero-note {
+      margin: 14px 0 0;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+    }
+
+    .hero-more, .hero-more:hover { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+
+    /* About */
+    .about-section { padding: 82px 0; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .about-photo {
+      min-height: 390px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #d5ded2;
+    }
+
+    .about-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 390px;
+      object-fit: cover;
+    }
+
+    .about-copy > p:not(.section-label) {
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .about-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .value-item {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .value-item strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--green);
+      font-family: Manrope, sans-serif;
+    }
+
+    .value-item span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Services */
+    .services-section {
+      padding: 78px 0;
+      background: #fff;
+    }
+
+    .services-heading {
+      max-width: 660px;
+      margin-bottom: 30px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .service-card {
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--cream);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .service-icon {
+      display: grid;
+      place-items: center;
+      width: 45px;
+      height: 45px;
+      margin-bottom: 18px;
+      border-radius: 13px;
+      background: #e6eee6;
+      color: var(--green);
+      font-size: 21px;
+    }
+
+    .service-card h3 {
+      margin-bottom: 9px;
+      font: 700 18px Manrope, sans-serif;
+    }
+
+    .service-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* Discover */
+    .discover-section { padding: 78px 0 85px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 30px;
+    }
+
+    .section-heading h2 { max-width: 620px; }
+
+    .text-link {
+      color: var(--green);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .text-link span {
+      margin-left: 5px;
+      color: var(--orange);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .card[hidden] { display: none; }
+
+    .card-image {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      background: #d5ded2;
+    }
+
+    .card-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .45s;
+    }
+
+    .card:hover .card-image img { transform: scale(1.05); }
+
+    .tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 7px 10px;
+      border-radius: 50px;
+      background: rgba(255,255,255,.95);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card-body { padding: 19px; }
+
+    .card-body h3 {
+      margin-bottom: 8px;
+      font: 700 18px Manrope, sans-serif;
+    }
+
+    .card-body p {
+      min-height: 44px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-bottom a {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .arrow { color: var(--orange); font-size: 18px; }
+
+    #no-results {
+      margin: 22px 0 0;
+      color: var(--muted);
+    }
+
+    /* Map */
+    .map-section {
+      padding: 72px 0;
+      background: #e9eee5;
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 55px;
+      align-items: center;
+    }
+
+    .map-layout h2 { max-width: 420px; }
+
+    .map-layout p:not(.section-label) {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .map-art {
+      position: relative;
+      display: block;
+      min-height: 330px;
+      overflow: hidden;
+      border: 1px solid #d5dfd3;
+      border-radius: 18px;
+      background-color: #dfe9d9;
+      background-image:
+        linear-gradient(30deg, transparent 47%, rgba(255,255,255,.8) 48%, rgba(255,255,255,.8) 50%, transparent 51%),
+        linear-gradient(120deg, transparent 42%, rgba(255,255,255,.7) 43%, rgba(255,255,255,.7) 45%, transparent 46%),
+        radial-gradient(ellipse at 20% 30%, #cbdcc8 0 9%, transparent 10%),
+        radial-gradient(ellipse at 70% 70%, #cbdcc8 0 14%, transparent 15%);
+      background-size: 180px 150px, 220px 170px, auto, auto;
+    }
+
+    .map-pin {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 30px;
+      background: white;
+      box-shadow: 0 6px 20px rgba(29,41,34,.12);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .map-pin::before { content: "●"; color: var(--orange); }
+    .pin-one { top: 23%; left: 18%; }
+    .pin-two { top: 48%; left: 53%; }
+    .pin-three { top: 70%; left: 28%; }
+
+    .map-center {
+      position: absolute;
+      top: 42%;
+      left: 43%;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 5px solid rgba(231,131,78,.28);
+      border-radius: 50%;
+      background: var(--orange);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Local makers */
+    .makers-section { padding: 82px 0; }
+
+    .maker-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--green);
+      color: white;
+    }
+
+    .maker-copy {
+      align-self: center;
+      padding: clamp(30px, 6vw, 65px);
+    }
+
+    .maker-copy .section-label { color: #ffbd91; }
+    .maker-copy h2 { max-width: 430px; }
+
+    .maker-copy p:not(.section-label) {
+      max-width: 440px;
+      color: rgba(255,255,255,.76);
+      line-height: 1.7;
+    }
+
+    .maker-image { min-height: 360px; }
+
+    .maker-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Trip planner */
+    .planner {
+      margin-bottom: 80px;
+      padding: 55px 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+      text-align: center;
+    }
+
+    .planner > p:not(.section-label):not(#planner-result) {
+      max-width: 540px;
+      margin: 0 auto 23px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .planner form {
+      display: flex;
+      gap: 10px;
+      max-width: 570px;
+      margin: 0 auto;
+    }
+
+    .planner input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 13px 15px;
+      outline-color: var(--green);
+    }
+
+    #planner-result {
+      min-height: 22px;
+      margin: 18px auto 0;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 28px 0;
+      background: var(--green-dark);
+      color: white;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-row p {
+      margin: 0;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 32px, 560px); }
+
+      .hero {
+        min-height: 0;
+      }
+
+      .hero-content { padding: 48px 0 40px; }
+      .hero-title { letter-spacing: -2.5px; }
+      .hero-copy { font-size: 15px; }
+
+      .search { gap: 8px; padding-left: 12px; }
+      .search .button { padding: 12px; font-size: 13px; }
+
+      .about-section,
+      .services-section,
+      .discover-section,
+      .makers-section { padding: 58px 0; }
+
+      .about-grid,
+      .map-layout,
+      .maker-box {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .about-photo,
+      .about-photo img { min-height: 260px; }
+
+      .services-grid,
+      .cards { grid-template-columns: 1fr; }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card-image { height: 230px; }
+      .map-section { padding: 58px 0; }
+      .map-art { min-height: 280px; }
+      .maker-image { min-height: 250px; grid-row: 1; }
+      .planner { margin-bottom: 58px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 420px) {
+      .search { flex-wrap: wrap; }
+      .search input { width: calc(100% - 45px); flex: auto; }
+      .search .button { width: 100%; }
+      .about-values { grid-template-columns: 1fr; }
+      .planner form { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
+    /* ---- Dark mode ---- */
+    :where(html[data-theme="dark"]) body { background: #1f2b25; color: #e2eae5; }
+    :where(html[data-theme="dark"]) a { color: inherit; }
+    :where(html[data-theme="dark"]) .section-label { color: #daa88f; }
+    :where(html[data-theme="dark"]) .section-copy { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .button { border: 0; background: #e7834e; color: #fff; }
+    :where(html[data-theme="dark"]) .button:hover { background: #d9713d; }
+    :where(html[data-theme="dark"]) .hero { color: white; background: #0e2319; }
+    :where(html[data-theme="dark"]) .hero-images::after { background: linear-gradient(90deg, rgba(14, 35, 25, .86), rgba(14, 35, 25, .55) 58%, rgba(14, 35, 25, .25)); }
+    :where(html[data-theme="dark"]) .hero-controls button { border: 0; background: none; color: white; }
+    :where(html[data-theme="dark"]) .eyebrow { color: #ffe0c4; }
+    :where(html[data-theme="dark"]) .eyebrow::before { background: #e7834e; }
+    :where(html[data-theme="dark"]) .hero-copy { color: rgba(255,255,255,.86); }
+    :where(html[data-theme="dark"]) .search { background: #1b2520; }
+    :where(html[data-theme="dark"]) .search-icon { color: #daa88f; }
+    :where(html[data-theme="dark"]) .search input { border: 0; color: #e2eae5; background: transparent; }
+    :where(html[data-theme="dark"]) .hero-note { color: rgba(255,255,255,.72); }
+    :where(html[data-theme="dark"]) .about-photo { background: #2a3931; }
+    :where(html[data-theme="dark"]) .about-copy > p:not(.section-label) { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .value-item { border: 1px solid #474533; background: #1b2520; }
+    :where(html[data-theme="dark"]) .value-item strong { color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .value-item span { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .services-section { background: #1b2520; }
+    :where(html[data-theme="dark"]) .service-card { border: 1px solid #474533; background: #1f2b25; }
+    :where(html[data-theme="dark"]) .service-icon { background: #213121; color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .service-card p { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .text-link { color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .text-link span { color: #daa88f; }
+    :where(html[data-theme="dark"]) .card { border: 1px solid #474533; background: #1b2520; }
+    :where(html[data-theme="dark"]) .card-image { background: #2a3931; }
+    :where(html[data-theme="dark"]) .tag { background: rgba(27, 37, 32, 0.95); color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .card-body p { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .card-bottom a { color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .arrow { color: #daa88f; }
+    :where(html[data-theme="dark"]) #no-results { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .map-section { background: #23302a; }
+    :where(html[data-theme="dark"]) .map-layout p:not(.section-label) { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .map-art { border: 1px solid #374734; background-color: #26352d; background-image: linear-gradient(30deg, transparent 47%, rgba(27, 37, 32, 0.8) 48%, rgba(27, 37, 32, 0.8) 50%, transparent 51%), linear-gradient(120deg, transparent 42%, rgba(27, 37, 32, 0.7) 43%, rgba(27, 37, 32, 0.7) 45%, transparent 46%), radial-gradient(ellipse at 20% 30%, #2c4029 0 9%, transparent 10%), radial-gradient(ellipse at 70% 70%, #2c4029 0 14%, transparent 15%); }
+    :where(html[data-theme="dark"]) .map-pin { background: #1b2520; color: #d0ebdf; }
+    :where(html[data-theme="dark"]) .map-pin::before { color: #daa88f; }
+    :where(html[data-theme="dark"]) .map-center { border: 5px solid rgba(231,131,78,.28); background: #e7834e; color: white; }
+    :where(html[data-theme="dark"]) .maker-box { background: #214f3a; color: white; }
+    :where(html[data-theme="dark"]) .maker-copy .section-label { color: #ffbd91; }
+    :where(html[data-theme="dark"]) .maker-copy p:not(.section-label) { color: rgba(255,255,255,.76); }
+    :where(html[data-theme="dark"]) .planner { border: 1px solid #474533; background: #1b2520; }
+    :where(html[data-theme="dark"]) .planner > p:not(.section-label):not(#planner-result) { color: #bed0c7; }
+    :where(html[data-theme="dark"]) .planner input { border: 1px solid #474533; }
+    :where(html[data-theme="dark"]) #planner-result { color: #d0ebdf; }
+    :where(html[data-theme="dark"]) footer { background: #163a2a; color: white; }
+    :where(html[data-theme="dark"]) .footer-row p { color: rgba(255,255,255,.72); }
+  </style>
+</head>
+
+<body>
+  <header data-vb-nav></header>
+  <script src="js/nav.js"></script>
+
+  <main>
+    <section class="hero" id="home" aria-label="Featured images">
+      <div class="hero-images" aria-hidden="true">
+        <img class="hero-image is-active" src="images/hero-1.jpg" alt="" fetchpriority="high">
+        <img class="hero-image" data-src="images/hero-2.jpg" alt="">
+        <img class="hero-image" data-src="images/hero-3.jpg" alt="">
+        <img class="hero-image" data-src="images/hero-4.jpg" alt="">
+        <img class="hero-image" data-src="images/hero-5.jpg" alt="">
+      </div>
+
+      <div class="wrap hero-content">
+        <div class="hero-texts">
+          <div class="hero-text is-active">
+            <span class="eyebrow">The East is waiting</span>
+            <h1 class="hero-title">Find your way to Bertoua.</h1>
+            <p class="hero-copy">Discover memorable places, meet local makers, and plan a trip that feels like your own.</p>
+          </div>
+          <div class="hero-text" aria-hidden="true">
+            <span class="eyebrow">Into the forest</span>
+            <p class="hero-title">Walk under giant trees.</p>
+            <p class="hero-copy">The East Region holds some of Cameroon’s great rainforests and national parks. Take a guide and go slowly.</p>
+          </div>
+          <div class="hero-text" aria-hidden="true">
+            <span class="eyebrow">Rivers and water</span>
+            <p class="hero-title">Follow the sound of water.</p>
+            <p class="hero-copy">Find quiet spots by the water for a picnic, a photo or a day away from town.</p>
+          </div>
+          <div class="hero-text" aria-hidden="true">
+            <span class="eyebrow">Markets and food</span>
+            <p class="hero-title">Taste what grows here.</p>
+            <p class="hero-copy">Fresh fruit, spices and home cooking: the market is the best place to meet Bertoua.</p>
+          </div>
+          <div class="hero-text" aria-hidden="true">
+            <span class="eyebrow">Local welcome</span>
+            <p class="hero-title">Stay until the sun goes down.</p>
+            <p class="hero-copy">Book a room, meet a guide and give yourself time. The best stories come in the evening.</p>
+          </div>
+        </div>
+
+        <form class="search" id="search-form" role="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search places, nature, crafts..."
+            aria-label="Search experiences"
+          >
+          <button class="button" type="submit">Explore <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="vb-actions">
+          <a class="button hero-book" href="reserve.html" data-vb-book>Book a visit</a>
+          <a class="button hero-more" href="destinations.html">See the destinations</a>
+        </div>
+
+        <p class="hero-note">Start exploring Bertoua and the surrounding East Region.</p>
+
+        <div class="hero-controls">
+          <button class="hero-pause" id="hero-pause" type="button" aria-label="Pause the slideshow">❚❚</button>
+          <button class="hero-dot is-active" type="button" aria-label="Show image 1 of 5"></button>
+          <button class="hero-dot" type="button" aria-label="Show image 2 of 5"></button>
+          <button class="hero-dot" type="button" aria-label="Show image 3 of 5"></button>
+          <button class="hero-dot" type="button" aria-label="Show image 4 of 5"></button>
+          <button class="hero-dot" type="button" aria-label="Show image 5 of 5"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="wrap about-grid">
+        <div class="vb-slides" id="about-slides" data-vb-reveal></div>
+
+        <div class="about-copy" data-vb-reveal>
+          <p class="section-label">About Xplorea</p>
+          <h2>Discover the East through local eyes.</h2>
+          <p>
+            Xplorea helps visitors explore Bertoua and the surrounding
+            East Region. Find places to visit, plan your trip, and connect
+            with local guides, artisans, and businesses.
+          </p>
+          <p>
+            We want to make discovering the region easier while helping
+            visitors find and support the people who make it special.
+          </p>
+
+          <div class="about-values">
+            <div class="value-item">
+              <strong>Local-first</strong>
+              <span>Discover local experiences and businesses.</span>
+            </div>
+            <div class="value-item">
+              <strong>Easy to explore</strong>
+              <span>Find useful travel information in one place.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services-section" id="services">
+      <div class="wrap">
+        <div class="services-heading">
+          <p class="section-label">What you can do</p>
+          <h2>Helpful tools for a better visit</h2>
+          <p class="section-copy">
+            Explore places, get trip inspiration, and connect with local
+            tourism businesses.
+          </p>
+        </div>
+
+        <div class="services-grid" data-vb-reveal-each>
+          <article class="service-card">
+            <img src="images/places/rochers-dja.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Discover places</h3>
+              <p>Browse attractions and experiences to find ideas for your visit.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/monument-batouri.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Explore the map</h3>
+              <p>Find locations around Bertoua and use map links to plan your journey.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/clairiere-lobeke.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Get trip inspiration</h3>
+              <p>Share what interests you and get a starting point for your plans.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/crafts.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Meet local artisans</h3>
+              <p>Discover local crafts and find ways to support makers and artisans.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/marche-abong-mbang.jpg" alt="" loading="lazy">
+            <div>
+              <h3>For local partners</h3>
+              <p>Give guides and tourism businesses a place to share their services.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/car-bertoua.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Useful information</h3>
+              <p>Keep travel details and visitor resources together as you plan.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/mirador-lobeke.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Book a guided visit</h3>
+              <p>Choose a date, come alone, as a couple, with family or friends. 7 people at most.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <img src="images/places/riviere-sangha.jpg" alt="" loading="lazy">
+            <div>
+              <h3>Ask the AI assistant</h3>
+              <p>Ask any question about the sites of the East Region, in French or in English.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="vb-section" id="destinations">
+      <div class="vb-wrap">
+        <div class="vb-head">
+          <div>
+            <p class="vb-label">Destinations</p>
+            <h2 class="vb-title">Places worth the journey</h2>
+            <p class="vb-lead">Each place with its origin, its history, its map and its distance from Bertoua.</p>
+          </div>
+          <a class="vb-more" href="destinations.html">See all destinations</a>
+        </div>
+        <div class="vb-cards" id="home-destinations" data-vb-reveal-each></div>
+      </div>
+    </section>
+
+    <section class="discover-section" id="discover">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">Make it yours</p>
+            <h2>Something for every kind of explorer</h2>
+            <p class="section-copy">
+              Browse experiences and places to start planning your visit.
+            </p>
+          </div>
+          <a class="text-link" href="#map">See the map <span>→</span></a>
+        </div>
+
+        <div class="cards" id="cards" data-vb-reveal-each>
+          <article class="card" data-search="nature forest river outdoors">
+            <div class="card-image">
+              <img
+                src="images/nature.jpg"
+                alt="Sunlight filtering through a green forest"
+                loading="lazy"
+              >
+              <span class="tag">Nature</span>
+            </div>
+            <div class="card-body">
+              <h3>Explore the green outdoors</h3>
+              <p>Find nature spots and outdoor experiences around the region.</p>
+              <div class="card-bottom">
+                <a href="tourist.html?category=natural">Explore nearby</a>
+                <span class="arrow" aria-hidden="true">→</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-search="culture heritage community">
+            <div class="card-image">
+              <img
+                src="images/hero-4.jpg"
+                alt="Fruit and vegetables on a market stall"
+                loading="lazy"
+              >
+              <span class="tag">Culture</span>
+            </div>
+            <div class="card-body">
+              <h3>Discover local culture</h3>
+              <p>Get to know the stories, traditions, and communities of the East.</p>
+              <div class="card-bottom">
+                <a href="tourist.html?category=culture">Find places</a>
+                <span class="arrow" aria-hidden="true">→</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-search="artisan crafts market shopping">
+            <div class="card-image">
+              <img
+                src="images/crafts.jpg"
+                alt="Craft materials on a work table"
+                loading="lazy"
+              >
+              <span class="tag">Local makers</span>
+            </div>
+            <div class="card-body">
+              <h3>Meet local makers</h3>
+              <p>Discover handmade crafts and support local artisans and businesses.</p>
+              <div class="card-bottom">
+                <a href="#makers">Meet the makers</a>
+                <span class="arrow" aria-hidden="true">↓</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p id="no-results" hidden>No matching experiences yet. Try another search.</p>
+      </div>
+    </section>
+
+    <section class="map-section" id="map">
+      <div class="wrap map-layout" data-vb-reveal>
+        <div>
+          <p class="section-label">Find your bearings</p>
+          <h2>See what’s around you</h2>
+          <p>
+            Use the map to find places to explore, local businesses, and
+            useful stops as you plan your visit.
+          </p>
+          <a
+            class="button"
+            href="tourist.html"
+          >Open Bertoua map →</a>
+        </div>
+
+        <a
+          class="map-art"
+          href="tourist.html"
+          aria-label="Open a map of Bertoua"
+        >
+          <span class="map-pin pin-one">Nature</span>
+          <span class="map-pin pin-two">Explore</span>
+          <span class="map-pin pin-three">Local makers</span>
+          <span class="map-center" aria-hidden="true">VB</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="makers-section" id="makers">
+      <div class="wrap maker-box" data-vb-reveal>
+        <div class="maker-copy">
+          <p class="section-label">Made here</p>
+          <h2>Good trips support local people.</h2>
+          <p>
+            Meet artisans, guides, and independent businesses helping visitors
+            experience Bertoua.
+          </p>
+          <a class="button" href="#planner">Plan your visit ↗</a>
+        </div>
+
+        <div class="maker-image">
+          <img
+            src="images/crafts.jpg"
+            alt="Craft materials on a work table"
+            loading="lazy"
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap planner" id="planner">
+      <p class="section-label">A little inspiration</p>
+      <h2>What would you like to discover?</h2>
+      <p>
+        Tell us what you enjoy and get a simple starting point for your
+        Bertoua visit.
+      </p>
+
+      <form id="planner-form">
+        <input
+          id="interest-input"
+          type="text"
+          placeholder="Nature, culture, crafts..."
+          aria-label="Your travel interests"
+          required
+        >
+        <button class="button" type="submit">Get an idea <span aria-hidden="true">→</span></button>
+      </form>
+
+      <p id="planner-result" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="vb-section" id="gallery">
+      <div class="vb-wrap">
+        <p class="vb-label">Gallery</p>
+        <h2 class="vb-title">The East in pictures</h2>
+        <p class="vb-lead">Real photos of the region. Open one to see its name and its author.</p>
+        <br>
+        <div class="vb-gallery" id="home-gallery" data-vb-reveal-each></div>
+        <div class="vb-actions" id="gallery-more"></div>
+      </div>
+    </section>
+
+    <section class="vb-section vb-section-tint" id="comments">
+      <div class="vb-wrap">
+        <p class="vb-label">Comments</p>
+        <h2 class="vb-title">What visitors and partners say</h2>
+        <br>
+        <div id="home-comments"></div>
+      </div>
+    </section>
+
+    <section class="vb-section" id="faq">
+      <div class="vb-wrap">
+        <p class="vb-label">Questions and answers</p>
+        <h2 class="vb-title">Before you leave</h2>
+        <br>
+        <div class="vb-faq-layout">
+          <div class="vb-faq" id="home-faq"></div>
+          <form class="vb-form" id="ask-form">
+            <strong>Another question?</strong>
+            <label for="ask-question">Ask the assistant about the sites</label>
+            <textarea id="ask-question" name="question" rows="3" maxlength="1000" placeholder="What can I see near Bertoua?" required></textarea>
+            <div><button class="vb-button" type="submit">Ask</button></div>
+            <p class="vb-answer" id="ask-answer" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="vb-section vb-section-tint" id="contact">
+      <div class="vb-wrap">
+        <p class="vb-label">Contact</p>
+        <h2 class="vb-title">Join us</h2>
+        <p class="vb-lead">Follow the discoveries, ask your questions and share your photos of the East.</p>
+        <br>
+        <div class="vb-social" id="social" data-vb-reveal-each>
+          <!-- Add your page address in js/social.js to switch each link on -->
+          <div data-social="facebook"><img src="images/logos/facebook.svg" alt="Facebook" width="44" height="44"><span>News and photos of the region.</span></div>
+          <div data-social="whatsapp"><img src="images/logos/whatsapp.svg" alt="WhatsApp" width="44" height="44"><span>Write to us directly.</span></div>
+          <div data-social="instagram"><img src="images/logos/instagram.svg" alt="Instagram" width="44" height="44"><span>The East in pictures, day after day.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="#home">
+        <span class="brand-mark"><img src="images/logo.svg" alt="" width="40" height="40"></span>
+        Xplorea
+      </a>
+      <p>Discover more. Travel thoughtfully. Support local.</p>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="signup.html?role=partner">For partners</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/visit.js"></script>
+  <script src="js/parts.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

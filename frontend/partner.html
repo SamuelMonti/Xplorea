@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+    <title>Partner Dashboard | Xplorea</title>
+
+    <!-- Before the fonts, so the right language and colours show at once -->
+    <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+    <script src="js/common.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="vendor/fonts/fonts.css">
+
+    <link
+        rel="stylesheet"
+        href="vendor/leaflet/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+
+    <link rel="stylesheet" href="./css/partner.css">
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <img src="images/logo.svg" alt="" width="40" height="40">
+            </div>
+
+            <div class="brand-copy">
+                <strong>Xplorea</strong>
+                <span>PARTNER</span>
+                <small>Discover • Stay • Explore</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Partner navigation">
+            <button class="nav-item active" type="button" data-section="dashboard">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </button>
+
+            <button class="nav-item" type="button" data-section="profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4"></circle>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                </svg>
+                <span>My Business</span>
+            </button>
+
+            <button class="nav-item" type="button" data-section="location">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13z"></path>
+                    <circle cx="12" cy="9" r="2.5"></circle>
+                </svg>
+                <span>My Location</span>
+            </button>
+
+            <button class="nav-item" type="button" data-section="bookings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                    <path d="M3 10h18M8 3v4M16 3v4"></path>
+                </svg>
+                <span>Bookings</span>
+                <span class="nav-count" id="bookingsCount" hidden></span>
+            </button>
+
+            <button class="nav-item" type="button" data-section="reviews">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1L12 2z"></path>
+                </svg>
+                <span>Reviews</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" type="button" data-open-profile>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21a8 8 0 0 1 16 0"></path>
+                </svg>
+                <span>My personal profile</span>
+            </button>
+            <button class="logout-button" id="logoutButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path>
+                    <path d="M14 8l4 4-4 4"></path>
+                    <path d="M18 12H8"></path>
+                </svg>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-shell">
+        <header class="topbar">
+            <button
+                class="mobile-menu"
+                id="mobileMenu"
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h18"></path>
+                </svg>
+            </button>
+
+            <div>
+                <h1>Partner Dashboard</h1>
+                <span class="validation-badge pending" id="validationBadge">Pending Validation</span>
+            </div>
+
+            <div class="partner-account">
+                <div class="partner-account-copy">
+                    <strong id="headerPartnerName" translate="no">Partner</strong>
+                    <span>Partner account</span>
+                </div>
+                <div data-vb-tools></div>
+                <div data-vb-account></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="business-bar">
+                <label for="businessSwitcher">Business to manage</label>
+                <select id="businessSwitcher" translate="no"></select>
+                <button class="section-link" id="addBusinessButton" type="button">+ Add a business</button>
+            </div>
+
+            <section class="dashboard-section active" id="dashboardSection">
+                <div class="welcome-row">
+                    <div>
+                        <h2 id="welcomeTitle">Welcome back</h2>
+                        <p>Here’s what’s happening with your business in Bertoua, Cameroon.</p>
+                    </div>
+
+                    <div class="header-actions">
+                        <label class="search-box" aria-label="Search">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="6"></circle>
+                                <path d="M16 16l5 5"></path>
+                            </svg>
+                            <input type="search" id="dashboardSearch" placeholder="Search reviews...">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-heading">
+                            <span class="stat-icon green">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </span>
+                            <span>Profile Views</span>
+                        </div>
+                        <strong id="profileViews">0</strong>
+                        <span class="stat-caption">total profile views</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-heading">
+                            <span class="stat-icon blue">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.32 1.78.6 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.28 1.73.48 2.63.6A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                            </span>
+                            <span>Tourist Contacts</span>
+                        </div>
+                        <strong id="touristContacts">0</strong>
+                        <span class="stat-caption">tourists who contacted you</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-heading">
+                            <span class="stat-icon orange">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 2l3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1L12 2z"></path>
+                                </svg>
+                            </span>
+                            <span>Average Rating</span>
+                        </div>
+                        <strong id="averageRating">0.0</strong>
+                        <span class="stat-caption">out of 5</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-heading">
+                            <span class="stat-icon purple">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                                    <path d="M8 9h8M8 13h5"></path>
+                                </svg>
+                            </span>
+                            <span>Total Reviews</span>
+                        </div>
+                        <strong id="totalReviews">0</strong>
+                        <span class="stat-caption">tourist reviews</span>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="card profile-card" data-section-target="profile">
+                        <div class="card-header">
+                            <h3>My Business</h3>
+                            <button class="section-link" type="button" data-go-section="profile">
+                                Edit Profile
+                            </button>
+                        </div>
+
+                        <div class="profile-summary">
+                            <img
+                                id="profileSummaryImage"
+                                src=""
+                                alt="Partner business"
+                            >
+                            <div>
+                                <strong id="profileSummaryName" translate="no">Partner Name</strong>
+                                <span id="profileSummaryType">Partner</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card location-card" data-section-target="location">
+                        <div class="card-header">
+                            <h3>My Location</h3>
+                            <button class="section-link" type="button" data-go-section="location">
+                                Set Location
+                            </button>
+                        </div>
+                        <div id="dashboardMap" class="dashboard-mini-map"></div>
+                    </section>
+                </div>
+
+                <section class="card reviews-card" data-section-target="reviews">
+                    <div class="card-header">
+                        <h3>Recent Tourist Reviews</h3>
+                        <span id="reviewCountLabel">0 reviews</span>
+                    </div>
+                    <div id="dashboardReviews" class="reviews-list"></div>
+                </section>
+            </section>
+
+            <section class="dashboard-section" id="profileSection">
+                <div class="section-heading">
+                    <div>
+                        <h2>Edit Profile</h2>
+                        <p>Keep your business information accurate and up to date.</p>
+                    </div>
+
+                    <span class="validation-badge pending section-badge" id="profileValidationBadge">
+                        Pending Validation
+                    </span>
+                </div>
+
+                <section class="card profile-editor">
+                    <form id="partnerProfileForm">
+                        <div class="profile-photo-column">
+                            <div class="photo-preview">
+                                <img
+                                    id="partnerPhotoPreview"
+                                    src=""
+                                    alt="Business photo preview"
+                                >
+                                <span class="camera-icon">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M3 7h4l2-3h6l2 3h4v12H3z"></path>
+                                        <circle cx="12" cy="13" r="3"></circle>
+                                    </svg>
+                                </span>
+                            </div>
+
+                            <label class="upload-button" for="partnerPhotoFile">
+                                Choose Photo
+                            </label>
+                            <input
+                                type="file"
+                                id="partnerPhotoFile"
+                                accept="image/jpeg,image/png,image/webp"
+                                hidden
+                            >
+                        </div>
+
+                        <div class="profile-fields">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="businessName">Business Name</label>
+                                    <input
+                                        type="text"
+                                        id="businessName"
+                                        name="business_name"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="partnerType">Partner Type</label>
+                                    <select id="partnerType" name="type" required>
+                                        <option value="">Select type</option>
+                                        <option value="Guide">Guide</option>
+                                        <option value="Hotel">Hotel</option>
+                                        <option value="Restaurant">Restaurant</option>
+                                        <option value="Artisan">Artisan</option>
+                                        <option value="Transport">Transport</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field form-field-wide">
+                                    <label for="businessDescription">Description</label>
+                                    <textarea
+                                        id="businessDescription"
+                                        name="description"
+                                        rows="4"
+                                    ></textarea>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="phoneNumber">Phone / WhatsApp Number</label>
+                                    <input
+                                        type="tel"
+                                        id="phoneNumber"
+                                        name="phone"
+                                        placeholder="237XXXXXXXXX"
+                                    >
+                                    <a
+                                        id="whatsappLink"
+                                        class="whatsapp-link"
+                                        href="https://wa.me/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Open WhatsApp
+                                    </a>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="price">Price in FCFA</label>
+                                    <input
+                                        type="number"
+                                        id="price"
+                                        name="price"
+                                        min="0"
+                                        step="1"
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="imageUrl">Photo Image URL</label>
+                                    <input
+                                        type="url"
+                                        id="imageUrl"
+                                        name="image_url"
+                                        placeholder="https://..."
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="openingHours">Opening Hours</label>
+                                    <input
+                                        type="text"
+                                        id="openingHours"
+                                        name="opening_hours"
+                                        placeholder="Example: 8:00 AM - 10:00 PM"
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="latitude">Latitude</label>
+                                    <input
+                                        type="number"
+                                        id="latitude"
+                                        name="latitude"
+                                        step="any"
+                                        readonly
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="longitude">Longitude</label>
+                                    <input
+                                        type="number"
+                                        id="longitude"
+                                        name="longitude"
+                                        step="any"
+                                        readonly
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="save-row">
+                                <button class="save-button" type="submit">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12l4 4L19 6"></path>
+                                    </svg>
+                                    Save Profile
+                                </button>
+                                <span id="saveStatus" class="save-status" role="status"></span>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+            </section>
+
+            <section class="dashboard-section" id="locationSection">
+                <div class="section-heading">
+                    <div>
+                        <h2>My Location</h2>
+                        <p>Click or drag the pin to set your exact business location.</p>
+                    </div>
+                </div>
+
+                <section class="card location-editor">
+                    <div class="location-input-row">
+                        <div class="form-field">
+                            <label for="locationLatitude">Latitude</label>
+                            <input
+                                type="number"
+                                id="locationLatitude"
+                                step="any"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="locationLongitude">Longitude</label>
+                            <input
+                                type="number"
+                                id="locationLongitude"
+                                step="any"
+                                readonly
+                            >
+                        </div>
+                    </div>
+
+                    <div id="partnerMap"></div>
+
+                    <div class="save-row location-save-row">
+                        <button class="save-button" id="saveLocationButton" type="button">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 12l4 4L19 6"></path>
+                            </svg>
+                            Save Location
+                        </button>
+                        <span id="locationSaveStatus" class="save-status" role="status"></span>
+                    </div>
+                </section>
+            </section>
+
+            <section class="dashboard-section" id="bookingsSection">
+                <div class="section-heading">
+                    <div>
+                        <h2>Bookings</h2>
+                        <p>Confirm or decline requests from tourists.</p>
+                    </div>
+                </div>
+
+                <section class="card all-reviews-card">
+                    <div id="partnerBookings" class="reviews-list expanded"></div>
+                </section>
+            </section>
+
+            <section class="dashboard-section" id="reviewsSection">
+                <div class="section-heading">
+                    <div>
+                        <h2>Tourist Reviews</h2>
+                        <p>Read feedback submitted by tourists.</p>
+                    </div>
+                </div>
+
+                <section class="card all-reviews-card">
+                    <div class="reviews-summary">
+                        <strong id="reviewsSectionRating">0.0</strong>
+                        <div class="reviews-summary-stars" id="reviewsSectionStars"></div>
+                        <span id="reviewsSectionCount">0 reviews</span>
+                    </div>
+
+                    <div id="partnerReviews" class="reviews-list expanded"></div>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <dialog class="vb-dialog" id="businessDialog" aria-labelledby="businessDialogTitle">
+        <form id="businessForm">
+            <div class="vb-dialog-heading">
+                <div>
+                    <h2 id="businessDialogTitle">Add a business</h2>
+                    <p>It will be shown to visitors once the administrator approves it.</p>
+                </div>
+            </div>
+            <label for="newBusinessName">Business name</label>
+            <input id="newBusinessName" type="text" maxlength="160" required>
+            <label for="newBusinessType">Type of service</label>
+            <select id="newBusinessType" required>
+                <option value="">Choose a service</option>
+                <option value="Guide">Tour guide</option>
+                <option value="Hotel">Accommodation</option>
+                <option value="Artisan">Artisan or crafts</option>
+                <option value="Restaurant">Restaurant or food</option>
+                <option value="Transport">Transport</option>
+                <option value="Other">Other tourism service</option>
+            </select>
+            <p id="businessFormStatus" role="status"></p>
+            <div class="vb-actions">
+                <button class="vb-button" type="submit">Add</button>
+                <button class="vb-button vb-button-plain" id="cancelBusiness" type="button">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script
+        src="vendor/leaflet/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script src="./js/partner.js"></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

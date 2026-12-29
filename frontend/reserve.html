@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214f3a">
+  <meta name="description" content="Book a guided visit around Bertoua.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>Book a visit – Xplorea</title>
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+
+<body class="vb-page">
+  <header data-vb-nav></header>
+  <script src="js/nav.js"></script>
+
+  <main class="vb-wrap vb-main">
+    <p class="vb-label">Guided visits</p>
+    <h1>Book a visit</h1>
+    <p class="vb-lead">Choose a place, a date and who you are coming with. A tourist guide leads every visit, for 7 people at most.</p>
+
+    <div class="vb-booking">
+      <form class="vb-form" id="booking">
+        <label for="place">Place</label>
+        <select id="place" name="place" translate="no"></select>
+
+        <fieldset>
+          <legend>Date and time (Cameroon)</legend>
+          <div class="vb-slots" id="slots"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Who are you coming with?</legend>
+          <div class="vb-choices">
+            <div class="vb-choice"><input type="radio" name="group" id="g-family" value="family"><label for="g-family">Family</label></div>
+            <div class="vb-choice"><input type="radio" name="group" id="g-friends" value="friends" checked><label for="g-friends">Friends</label></div>
+            <div class="vb-choice"><input type="radio" name="group" id="g-couple" value="couple"><label for="g-couple">Couple</label></div>
+            <div class="vb-choice"><input type="radio" name="group" id="g-solo" value="solo"><label for="g-solo">Alone</label></div>
+          </div>
+        </fieldset>
+
+        <label for="people">Number of people</label>
+        <select id="people" name="people">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option>
+        </select>
+
+        <fieldset>
+          <legend>How do you want to visit?</legend>
+          <div class="vb-choices vb-choices-2">
+            <div class="vb-choice"><input type="radio" name="mode" id="m-shared" value="shared" checked><label for="m-shared">With other travellers<span>People you do not know may join your visit. A small extra applies.</span></label></div>
+            <div class="vb-choice"><input type="radio" name="mode" id="m-private" value="private"><label for="m-private">Only my group<span>Nobody else joins the visit. The price is higher.</span></label></div>
+          </div>
+        </fieldset>
+
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" pattern="[+0-9 .\(\)\-]{6,40}" placeholder="+237 6XX XX XX XX" required>
+
+        <p id="full-note" hidden>There is not enough room at this time for your group. Join the waiting list: we will tell you if a place becomes free.</p>
+        <button class="vb-button vb-button-hot" id="send" type="submit" disabled>Confirm my booking</button>
+        <p class="vb-status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="vb-side" aria-live="polite">
+        <p>Total price</p>
+        <p class="vb-price"><span id="sum-total" translate="no">—</span><br><small id="sum-each" translate="no"></small></p>
+        <p><strong>Date</strong><br><span id="sum-when" translate="no">—</span></p>
+        <p><strong>Guide</strong><br><span id="sum-guide" translate="no">—</span></p>
+        <p>Free cancellation up to 5 hours before the visit.</p>
+        <p>Payment by Mobile Money will open soon. For now, you book without paying.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="vb-foot">
+    <div class="vb-wrap">
+      <strong>Xplorea</strong>
+      <span>Discover more. Travel thoughtfully. Support local.</span>
+      <a href="signup.html?role=partner">For partners</a>
+    </div>
+  </footer>
+
+  <script src="js/parts.js"></script>
+  <script src="js/reserve.js"></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

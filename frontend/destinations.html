@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214f3a">
+  <meta name="description" content="Natural sites, historic places, hotels and restaurants around Bertoua, Cameroon.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>Destinations – Xplorea</title>
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+
+<body class="vb-page">
+  <header data-vb-nav></header>
+  <script src="js/nav.js"></script>
+
+  <main class="vb-wrap vb-main">
+    <p class="vb-label">East Region, Cameroon</p>
+    <h1>Destinations around Bertoua</h1>
+    <p class="vb-lead">Natural sites, historic towns, hotels and restaurants, with their history, their position and their distance from Bertoua.</p>
+
+    <div class="vb-tools-row">
+      <form class="vb-bigsearch" id="search" role="search">
+        <input id="q" type="search" maxlength="80" placeholder="Search a place, a hotel, a restaurant..." aria-label="Search destinations">
+        <button class="vb-button" type="submit">Search</button>
+      </form>
+      <div class="vb-chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <span id="count" role="status"></span>
+    </div>
+
+    <div class="vb-cards" id="list" data-vb-reveal-each></div>
+  </main>
+
+  <footer class="vb-foot">
+    <div class="vb-wrap">
+      <strong>Xplorea</strong>
+      <span>Discover more. Travel thoughtfully. Support local.</span>
+      <a href="signup.html?role=partner">For partners</a>
+    </div>
+  </footer>
+
+  <script src="js/parts.js"></script>
+  <script src="js/destinations.js"></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

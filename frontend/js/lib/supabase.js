@@ -1,0 +1,92 @@
+"use strict";
+
+// Connects the pages to Supabase with the PUBLIC key only (js/lib/env.js, written at build time).
+// What a person may read or change is decided by the security rules in supabase/schema.sql.
+(() => {
+  // env.js comes from the website's own server. It is missing when a page is opened directly or with
+  // Live Server: the page is still drawn, and moves to the real address as soon as the server answers.
+  if (!window.VB_ENV) {
+    const server = "http://localhost:3000";
+    window.VB_ENV = { url: `${server}/supabase`, key: "local-public-key", local: true };
+    if (["", "localhost", "127.0.0.1"].includes(location.hostname)) {
+      const page = location.pathname.split("/").pop() || "visit.html";
+      const look = () => fetch(`${server}/js/lib/env.js`, { mode: "no-cors", cache: "no-store" })
+        .then(() => location.replace(`${server}/${page}${location.search}${location.hash}`))
+        .catch(() => { warn(); setTimeout(look, 3000); });
+      const warn = () => {
+        if (document.querySelector(".vb-offline") || !document.body) return;
+        document.body.append(window.VB.el("div", { class: "vb-offline", role: "status" },
+          window.VB.el("strong", {}, "The website is not started."), " ",
+          window.VB.el("span", {}, "Double-click start-xplorea.bat: this page will then open by itself.")));
+      };
+      addEventListener("load", look);
+    }
+  }
+  const { url, key } = window.VB_ENV;
+  const store = (area, action, ...args) => { try { return window[area][action](...args); } catch { return null; } };
+  const both = ["sessionStorage", "localStorage"];
+
+  // "Remember me" keeps the session after the browser is closed.
+  const storage = {
+    getItem: (name) => store("sessionStorage", "getItem", name) ?? store("localStorage", "getItem", name),
+    setItem: (name, value) => {
+      const area = store("localStorage", "getItem", "vb-remember") === "no" ? "sessionStorage" : "localStorage";
+      store(area, "setItem", name, value);
+    },
+    removeItem: (name) => both.forEach((area) => store(area, "removeItem", name))
+  };
+  const remember = (yes) => store("localStorage", "setItem", "vb-remember", yes ? "yes" : "no");
+
+  // A link in an email brings back either a session or an error, after the # sign.
+  const fromLink = new URLSearchParams(location.hash.slice(1));
+  const link = { type: fromLink.get("type"), error: fromLink.get("error_code") };
+
+  const client = window.supabase.createClient(url, key, { auth: { storage, storageKey: "vb-auth", flowType: "implicit" } });
+  const media = (file) => (file && !/^(https?:|images\/|data:|blob:)/.test(file) ? `${url}/storage/v1/object/public/media/${file}` : file || null);
+
+  // The last known account is used to draw the page at once. It gives no rights at all.
+  const USER = "vb-user";
+  let known = null;
+  try { known = JSON.parse(storage.getItem(USER)); } catch { /* damaged: sign in again */ }
+  window.VB_USER = known && storage.getItem("vb-auth") ? known : null;
+
+  function remindUser(profile) {
+    window.VB_USER = profile && {
+      id: profile.id, name: profile.full_name, phone: profile.phone, role: profile.role, avatar: media(profile.avatar)
+    };
+    if (window.VB_USER) storage.setItem(USER, JSON.stringify(window.VB_USER));
+    else storage.removeItem(USER);
+    document.dispatchEvent(new Event("vb-user"));
+    return window.VB_USER;
+  }
+
+  async function loadUser() {
+    const { data } = await client.auth.getSession();
+    if (!data.session) return remindUser(null);
+    const result = await client.from("profiles").select("id,full_name,phone,role,avatar").eq("id", data.session.user.id).maybeSingle();
+    if (result.error) {
+      if (result.status === 401 || result.status === 403) { await client.auth.signOut({ scope: "local" }); return remindUser(null); }
+      throw result.error;
+    }
+    if (!result.data) { await client.auth.signOut({ scope: "local" }); return remindUser(null); }
+    return remindUser(result.data);
+  }
+
+  const PAGE_ROLE = { "partner.html": "partner", "admin.html": "admin" };
+  const HOME = { tourist: "tourist.html", partner: "partner.html", admin: "admin.html" };
+  const wanted = PAGE_ROLE[location.pathname.split("/").pop()];
+  const guard = (user) => {
+    if (!wanted || user?.role === wanted) return true;
+    location.replace(user ? HOME[user.role] : "login.html");
+    return false;
+  };
+  guard(window.VB_USER);
+
+  const ready = loadUser().then((user) => { guard(user); return user; }).catch((error) => {
+    console.error("Could not check the account:", error.message);
+    return window.VB_USER;
+  });
+  client.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT" && window.VB_USER) remindUser(null); });
+
+  window.VB_DB = { client, ready, loadUser, remember, media, link, HOME };
+})();

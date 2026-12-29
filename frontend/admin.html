@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#154d37">
+  <meta name="description" content="Manage Xplorea tourism sites and partners.">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <title>Xplorea | Admin Dashboard</title>
+  <!-- Before the fonts, so the right language and colours show at once -->
+  <script src="js/lib/env.js"></script>
+  <script src="js/lib/vendor/supabase.js"></script>
+  <script src="js/lib/supabase.js"></script>
+  <script src="js/lib/data.js"></script>
+  <script src="js/lang-fr.js"></script>
+  <script src="js/common.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="admin-sidebar">
+      <a class="brand" href="admin.html" aria-label="Xplorea admin home">
+        <span class="brand-mark" aria-hidden="true"><img src="images/logo.svg" alt="" width="40" height="40"></span>
+        <span class="brand-copy">
+          <strong>Xplorea</strong>
+          <small>ADMIN DASHBOARD</small>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Admin navigation">
+        <button class="nav-item is-active" type="button" data-section="dashboard">
+          <span aria-hidden="true">▦</span> Dashboard
+        </button>
+        <button class="nav-item" type="button" data-section="sites">
+          <span aria-hidden="true">◈</span> Sites
+        </button>
+        <button class="nav-item" type="button" data-section="partners">
+          <span aria-hidden="true">♧</span> Partners
+        </button>
+        <button class="nav-item" type="button" data-section="bookings">
+          <span aria-hidden="true">▤</span> Bookings
+        </button>
+        <button class="nav-item" type="button" data-section="users">
+          <span aria-hidden="true">♟</span> Users
+        </button>
+        <button class="nav-item" type="button" data-section="reviews">
+          <span aria-hidden="true">★</span> Reviews
+        </button>
+        <button class="nav-item" type="button" data-section="slots">
+          <span aria-hidden="true">◷</span> Visits
+        </button>
+        <button class="nav-item" type="button" data-section="rates">
+          <span aria-hidden="true">₣</span> Prices
+        </button>
+        <button class="nav-item" type="button" data-section="guides">
+          <span aria-hidden="true">☺</span> Guides
+        </button>
+        <button class="nav-item" type="button" data-section="photos">
+          <span aria-hidden="true">▣</span> Photos
+        </button>
+        <button class="nav-item" type="button" data-section="faqs">
+          <span aria-hidden="true">?</span> FAQ
+        </button>
+        <button class="nav-item" type="button" data-open-profile>
+          <span aria-hidden="true">☻</span> My profile
+        </button>
+      </nav>
+
+      <div class="sidebar-promo">
+        <strong><span class="promo-mark">X</span> Xplorea</strong>
+        <p>Smart insights for tourism in the East Region.</p>
+        <a href="#dashboard">View AI Insights <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="sidebar-account">
+        <span class="avatar avatar-small" id="sidebar-avatar" aria-hidden="true">JM</span>
+        <span class="account-copy">
+          <strong id="sidebar-admin-name">Administrator</strong>
+          <small>Administrator</small>
+        </span>
+        <button class="logout-button" id="logout-button" type="button" aria-label="Log out" title="Log out">↪</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="page-heading">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Welcome back. Here’s what’s happening in Bertoua today.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Search sites, partners, users..." aria-label="Search sites, partners, and users">
+            <kbd>⌘K</kbd>
+          </label>
+          <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
+          <button class="button button-primary top-add-button" type="button" data-open-site-form>
+            <span aria-hidden="true">＋</span> Add New Site
+          </button>
+          <div data-vb-tools></div>
+          <div data-vb-account></div>
+        </div>
+      </header>
+
+      <section class="view-section is-visible" id="dashboard-section" data-view="dashboard">
+        <div class="stats-grid" aria-label="Dashboard statistics">
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-green" aria-hidden="true">●</span>
+            <div><p>Total Sites</p><strong id="stat-sites">—</strong><small>Published destinations</small></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-teal" aria-hidden="true">♧</span>
+            <div><p>Tourists</p><strong id="stat-tourists">—</strong><small>Registered users</small></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-blue" aria-hidden="true">♧</span>
+            <div><p>Partners</p><strong id="stat-partners">—</strong><small>Validated partners</small></div>
+          </article>
+          <article class="stat-card stat-card-pending">
+            <span class="stat-icon stat-icon-amber" aria-hidden="true">◷</span>
+            <div><p>Pending Validation</p><strong id="stat-pending">—</strong><small>Needs review</small></div>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <section class="panel pending-panel" aria-labelledby="pending-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="pending-title">Partners Waiting Validation</h2>
+                <p>Review and approve new tourism partners</p>
+              </div>
+              <button class="text-button" type="button" data-go-section="partners">View All <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Partner</th><th>Type</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="pending-partners-body">
+                  <tr><td class="table-message" colspan="5">Loading pending partners...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel map-panel" aria-labelledby="map-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="map-title">Bertoua, Cameroon</h2>
+                <p>East Region · 4.58° N, 13.68° E</p>
+              </div>
+              <a class="text-button" href="#sites" data-go-section="sites">Sites <span aria-hidden="true">↗</span></a>
+            </div>
+            <div id="sitesMap" role="application" aria-label="Map of tourism sites around Bertoua"></div>
+            <p class="map-caption"><span aria-hidden="true">ⓘ</span> Explore tourism sites around Bertoua.</p>
+          </section>
+        </div>
+
+        <section class="panel sites-panel" aria-labelledby="sites-title">
+          <div class="panel-heading sites-panel-heading">
+            <div>
+              <h2 id="sites-title">Touristic Sites</h2>
+              <p>Manage featured destinations</p>
+            </div>
+            <div class="table-tools">
+              <label class="table-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="site-search" type="search" placeholder="Search sites..." aria-label="Search sites">
+              </label>
+              <select id="site-category-filter" aria-label="Filter sites by category">
+                <option value="">All Categories</option>
+              </select>
+              <button class="button button-primary" type="button" data-open-site-form><span aria-hidden="true">＋</span> Add Site</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Site</th><th>Category</th><th>Location</th><th>Price</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="sites-table-body">
+                <tr><td class="table-message" colspan="5">Loading sites...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="sites-section" data-view="sites" hidden>
+        <section class="panel sites-panel">
+          <div class="panel-heading sites-panel-heading">
+            <div><h2>Touristic Sites</h2><p>Manage featured destinations</p></div>
+            <div class="table-tools">
+              <label class="table-search"><span aria-hidden="true">⌕</span><input class="section-site-search" type="search" placeholder="Search sites..." aria-label="Search sites"></label>
+              <button class="button button-primary" type="button" data-open-site-form><span aria-hidden="true">＋</span> Add Site</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Site</th><th>Category</th><th>Location</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody class="sites-table-body"><tr><td class="table-message" colspan="5">Loading sites...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="partners-section" data-view="partners" hidden>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Tourism Partners</h2><p>Review and manage tourism partners</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Partner</th><th>Type</th><th>Phone</th><th>Location</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody class="pending-partners-body"><tr><td class="table-message" colspan="6">Loading partners...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="users-section" data-view="users" hidden>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Users</h2><p>Registered Xplorea accounts</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead>
+              <tbody id="users-table-body"><tr><td class="table-message" colspan="4">Loading users...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="reviews-section" data-view="reviews" hidden>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Reviews</h2><p>Reviews submitted by visitors</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Site</th><th>User</th><th>Rating</th><th>Comment</th><th>Action</th></tr></thead>
+              <tbody id="reviews-table-body"><tr><td class="table-message" colspan="5">Loading reviews...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="bookings-section" data-view="bookings" hidden>
+        <section class="panel panel-first" data-table="bookings"></section>
+        <section class="panel" data-table="business-bookings"></section>
+      </section>
+
+      <section class="view-section" id="slots-section" data-view="slots" hidden>
+        <section class="panel" data-table="slots"></section>
+      </section>
+
+      <section class="view-section" id="rates-section" data-view="rates" hidden>
+        <section class="panel" data-table="rates"></section>
+      </section>
+
+      <section class="view-section" id="guides-section" data-view="guides" hidden>
+        <section class="panel" data-table="guides"></section>
+      </section>
+
+      <section class="view-section" id="photos-section" data-view="photos" hidden>
+        <section class="panel" data-table="photos"></section>
+      </section>
+
+      <section class="view-section" id="faqs-section" data-view="faqs" hidden>
+        <section class="panel" data-table="faqs"></section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="site-form-modal" hidden>
+    <section class="site-modal" role="dialog" aria-modal="true" aria-labelledby="site-form-title">
+      <div class="modal-heading">
+        <div><h2 id="site-form-title">Add New Site</h2><p>Choose the site’s location on the map.</p></div>
+        <button class="modal-close" type="button" data-close-site-form aria-label="Close form">×</button>
+      </div>
+      <form id="site-form">
+        <input id="site-id" name="id" type="hidden">
+        <div class="site-form-grid">
+          <label class="form-field"><span>Category</span><select id="site-category" name="category" required>
+            <option value="nature">Nature</option><option value="scenic">Scenic sites</option><option value="history">History</option><option value="culture">Culture</option>
+          </select></label>
+          <label class="form-field"><span>Web address (small letters and dashes)</span><input name="slug" type="text" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="chutes-de-la-kadey"></label>
+          <label class="form-field"><span>Latitude</span><input id="site-latitude" name="latitude" type="number" step="any" min="-90" max="90" required></label>
+          <label class="form-field"><span>Longitude</span><input id="site-longitude" name="longitude" type="number" step="any" min="-180" max="180" required></label>
+          <label class="form-check"><input name="published" type="checkbox" checked> <span>Visible on the website</span></label>
+          <label class="form-check"><input name="is_test" type="checkbox"> <span>Test content (shows a TEST label)</span></label>
+        </div>
+        <div id="adminMap" role="application" aria-label="Click the map to set the site coordinates"></div>
+        <p class="form-map-hint">Click the map to fill in latitude and longitude.</p>
+        <div class="site-form-grid">
+          <h3 class="form-field-wide">Texts in French</h3>
+          <label class="form-field form-field-wide"><span>Name</span><input name="name_fr" type="text" required maxlength="160"></label>
+          <label class="form-field form-field-wide"><span>Short text</span><textarea name="summary_fr" rows="3" maxlength="600"></textarea></label>
+          <label class="form-field form-field-wide"><span>Origin</span><textarea name="origin_fr" rows="3" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>History</span><textarea name="history_fr" rows="5" maxlength="6000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Assets (one per line)</span><textarea name="assets_fr" rows="4" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Benefits (one per line)</span><textarea name="benefits_fr" rows="4" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Practical information</span><textarea name="practical_fr" rows="3" maxlength="4000"></textarea></label>
+          <h3 class="form-field-wide">Texts in English</h3>
+          <label class="form-field form-field-wide"><span>Name</span><input name="name_en" type="text" required maxlength="160"></label>
+          <label class="form-field form-field-wide"><span>Short text</span><textarea name="summary_en" rows="3" maxlength="600"></textarea></label>
+          <label class="form-field form-field-wide"><span>Origin</span><textarea name="origin_en" rows="3" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>History</span><textarea name="history_en" rows="5" maxlength="6000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Assets (one per line)</span><textarea name="assets_en" rows="4" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Benefits (one per line)</span><textarea name="benefits_en" rows="4" maxlength="4000"></textarea></label>
+          <label class="form-field form-field-wide"><span>Practical information</span><textarea name="practical_en" rows="3" maxlength="4000"></textarea></label>
+        </div>
+        <p class="form-map-hint">Photos are added in the Photos section, and prices in the Prices section.</p>
+        <div class="modal-actions">
+          <button class="button button-secondary" type="button" data-close-site-form>Cancel</button>
+          <button class="button button-primary" type="submit" id="save-site-button">Save Site</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/admin.js" defer></script>
+  <script src="js/admin-content.js" defer></script>
+  <script src="js/effects.js"></script>
+</body>
+</html>

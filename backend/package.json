@@ -1,0 +1,27 @@
+{
+  "name": "xplorea-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API and page server for Xplorea",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset-admin": "node scripts/reset-admin.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "import-accounts": "node scripts/reset-admin.js import",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@supabase/supabase-js": "^2.121.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "nodemailer": "^11.4.1"
+  }
+}
