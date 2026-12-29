@@ -927,6 +927,16 @@ function showMe() {
 document.addEventListener("vb-user", showMe);
 showMe();
 
+// On phones the map comes first: the person's profile goes above it (this column is drawn from the bottom up).
+const onPhone = matchMedia("(max-width: 760px)");
+function placeProfile() {
+  const strip = document.getElementById("my-strip");
+  if (onPhone.matches) document.getElementById("explore").append(strip);
+  else document.querySelector(".explore-panel").prepend(strip);
+}
+onPhone.addEventListener("change", placeProfile);
+placeProfile();
+
 for (const dialog of [reviewUi.dialog, contactDialog, detailsDialog]) {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog || event.target.closest("[data-close-dialog]")) dialog.close();

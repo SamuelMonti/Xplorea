@@ -340,7 +340,7 @@ window.VB_FR = {
     "the centre of Bertoua": "le centre de Bertoua",
 
     // Shared
-    "Sign in": "Se connecter", "Sign out": "Se déconnecter", "My account": "Mon compte", "My dashboard": "Mon tableau de bord",
+    "Sign in": "Se connecter", "Sign out": "Se déconnecter", "My account": "Mon compte", "My dashboard": "Mon tableau de bord", "← My dashboard": "← Mon tableau de bord",
     "Change my picture": "Changer ma photo", "Picture saved.": "Photo enregistrée.", "Please wait...": "Veuillez patienter...",
     "Switch to light mode": "Passer en mode clair", "Switch to dark mode": "Passer en mode sombre",
     "Close": "Fermer", "Cancel": "Annuler", "Main navigation": "Navigation principale", "Home": "Accueil", "Contact": "Contact",

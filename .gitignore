@@ -4,3 +4,4 @@ backend/.env
 .env
 backup-*/
 frontend/js/lib/env.js
+supabase/.temp/

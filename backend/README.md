@@ -19,6 +19,7 @@ Les données créées en local (nouveaux comptes, réservations) ne sont pas cop
 4. **Authentication > URL Configuration** : *Site URL* = l'adresse du site ; *Redirect URLs* = `http://localhost:3000/**` et `https://votre-site/**`.
 5. **Authentication > Email > SMTP Settings** : hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = clé Resend. Sans domaine vérifié dans Resend, seule votre propre adresse reçoit les e-mails. Sans domaine, utilisez plutôt Gmail : hôte `smtp.gmail.com`, port `465`, utilisateur = votre adresse Gmail, mot de passe = mot de passe d'application.
 6. **Authentication > Email Templates** : collez `supabase/emails/1-confirmation.html` (Confirm sign up) et `supabase/emails/2-mot-de-passe.html` (Reset password). Puis **Authentication > Sign In / Providers > Email** : activez **Confirm email** : chaque compte est confirmé par le lien reçu par e-mail.
+   Plus simple pour les étapes 4 à 6 : remplissez les deux lignes GMAIL dans `backend/.env`, puis double-cliquez sur `regler-supabase.bat`.
 7. Double-cliquez sur `verifier-supabase.bat` : il dit ce qui manque.
 8. Redémarrez le site sur cet ordinateur **avant** la mise en ligne : l'administrateur est créé et les comptes de la première version (`backend/data/visitbertoua.db`) sont importés. Ces personnes utilisent « Mot de passe oublié ».
 

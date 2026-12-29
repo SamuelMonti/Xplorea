@@ -87,8 +87,10 @@
   (async () => {
     $("bookings").replaceChildren(parts.loading());
     const user = await window.VB_DB.ready;
-    if (!user) { location.replace("login.html?next=my-bookings.html"); return; }
+    if (!user) { location.replace(`login.html?next=${encodeURIComponent(`my-bookings.html${location.search}`)}`); return; }
+    parts.comments($("site-comments"));
     await load();
+    if (new URLSearchParams(location.search).has("comment")) $("comments").scrollIntoView();
     setInterval(() => { if (!document.hidden && !document.querySelector("button:disabled")) load(); }, 30000);
   })();
 })();

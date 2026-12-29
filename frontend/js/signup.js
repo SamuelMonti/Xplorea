@@ -78,12 +78,13 @@
     if (error) throw error;
     // Supabase can answer "fine" for an address that already has an account, without saving the new password.
     if (data.user?.identities?.length === 0) throw new Error("An account with this email already exists.");
-    // The picture is saved at the first sign-in (login.js).
+    // The picture is saved as soon as the account opens (login.js).
     try { localStorage.setItem("vb-picture", JSON.stringify({ email: email.toLowerCase(), picture })); } catch { /* it can be added later from the menu */ }
-    // No session: the address must first be confirmed with the link sent by email.
-    // Otherwise a session is opened at once: close it, so the person signs in on the next page.
-    if (data.session) await client.auth.signOut({ scope: "local" });
-    try { sessionStorage.setItem("vb-created", email); if (!data.session) sessionStorage.setItem("vb-confirm", "yes"); } catch { /* the sign-in page opens without the message */ }
+    // With a session, login.js opens the dashboard at once (partners first give their ID card number).
+    // Without one, Supabase asks for the address to be confirmed with the link sent by email.
+    if (!data.session) {
+      try { sessionStorage.setItem("vb-created", email); sessionStorage.setItem("vb-confirm", "yes"); } catch { /* the sign-in page opens without the message */ }
+    }
     location.href = linkTo("login.html");
   });
 })();

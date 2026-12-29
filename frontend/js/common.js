@@ -130,6 +130,10 @@
 
   const HOME = window.VB_DB.HOME;
 
+  // The "Logout" button shown to visitors and partners. It goes back to the welcome page.
+  const logoutButton = () => el("button", { type: "button", class: "vb-logout vb-member-only", "data-vb-logout": true, "aria-label": "Logout", title: "Logout" },
+    el("span", { class: "vb-logout-icon", "aria-hidden": "true" }), el("span", { class: "vb-logout-text" }, "Logout"));
+
   // ---- Messages ----
   // A small animated message, for example after data has been saved.
   let toastTimer;
@@ -299,9 +303,15 @@
       if (now === shown) return;
       shown = now;
       places.forEach(buildAccount);
+      const home = document.documentElement.hasAttribute("data-member") ? HOME[window.VB_USER.role] : "visit.html";
+      document.querySelectorAll("[data-vb-home]").forEach((link) => { link.href = home; });
     };
     draw();
     document.addEventListener("vb-user", draw);
+    document.querySelectorAll("[data-vb-logout-place]").forEach((place) => place.replaceWith(logoutButton()));
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-vb-logout]")) logout().catch((error) => toast(error.message, "error"));
+    });
     document.addEventListener("click", (event) => {
       if (!event.target.closest("[data-open-profile]")) return;
       places.forEach((place) => place.vbClose?.());

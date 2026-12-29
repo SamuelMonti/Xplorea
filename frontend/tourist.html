@@ -21,7 +21,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="visit.html" aria-label="Xplorea home">
+    <a class="brand" href="visit.html" data-vb-home aria-label="Xplorea home">
       <span class="brand-mark" aria-hidden="true">
         <img src="images/logo.svg" alt="" width="40" height="40">
       </span>
@@ -39,14 +39,14 @@
       </button>
     </form>
 
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav class="main-nav vb-guest-only" aria-label="Main navigation">
       <a class="nav-link" href="visit.html">Home</a>
       <a class="nav-link nav-link-active" href="#sites" data-nav-filter="all">Sites</a>
       <a class="nav-link" href="#sites" data-nav-filter="hotel">Hotels</a>
       <a class="nav-link" href="#sites" data-nav-filter="guide">Guides</a>
     </nav>
 
-    <div class="vb-end"><div data-vb-tools></div><div data-vb-account></div></div>
+    <div class="vb-end"><div data-vb-tools></div><div data-vb-account></div><span data-vb-logout-place></span></div>
   </header>
 
   <main class="dashboard" id="explore">
@@ -57,6 +57,7 @@
         <div class="my-strip-links">
           <button class="view-map-button" type="button" data-open-profile>My profile</button>
           <a class="view-map-button" href="my-bookings.html">My bookings</a>
+          <button class="view-map-button my-logout" type="button" data-vb-logout>Logout</button>
         </div>
       </section>
       <section class="panel-intro">

@@ -1333,3 +1333,11 @@ a {
 :where(html[data-theme="dark"]) .chat-form button svg { fill: none; stroke: currentColor; }
 :where(html[data-theme="dark"]) .my-strip { border-color: #33473d; background: #22302a; }
 :where(html[data-theme="dark"]) .map-pin-button { border-color: #33473d; background: #1b2520; color: #bee9d7; }
+
+/* ---- Signed-in person: the navigation links are gone, the search bar takes their place ---- */
+@media (min-width: 761px) {
+  html[data-member] .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html[data-member] .topbar .search-form { width: 100%; max-width: 620px; justify-self: center; }
+  .my-logout { display: none; }
+}
+@media (max-width: 760px) { .dashboard > .my-strip { margin: 14px 17px; } }

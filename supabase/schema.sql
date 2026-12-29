@@ -946,3 +946,9 @@ drop policy if exists vb_insert on storage.objects;
 create policy vb_insert on storage.objects for insert to authenticated with check (bucket_id = 'media' and private.may_write_file(name));
 drop policy if exists vb_delete on storage.objects;
 create policy vb_delete on storage.objects for delete to authenticated using (bucket_id = 'media' and private.may_write_file(name));
+
+-- An older version of the site may have left a storage rule that calls this function. It only says whether the
+-- person asking is an administrator; without the right to call it, nobody could save a picture.
+do $$ begin
+  if to_regprocedure('private.est_admin()') is not null then grant execute on function private.est_admin() to authenticated; end if;
+end $$;

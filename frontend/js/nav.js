@@ -16,9 +16,9 @@
   const input = el("input", { type: "search", name: "q", maxlength: "80", autocomplete: "off", placeholder: "Search a place...", "aria-label": "Search a place" });
   const search = el("form", { class: "vb-nav-search", role: "search", action: "destinations.html" },
     input, el("button", { type: "submit", "aria-label": "Search" }, "⌕"), results);
-  const links = el("nav", { class: "vb-nav-links", id: "vb-nav-links", "aria-label": "Main navigation" },
+  const links = el("nav", { class: "vb-nav-links vb-guest-only", id: "vb-nav-links", "aria-label": "Main navigation" },
     ...LINKS.map(([label, href]) => el("a", { href, "aria-current": href === page ? "page" : null }, label)));
-  const burger = el("button", { type: "button", class: "vb-tool vb-burger", "aria-label": "Menu", "aria-expanded": "false", "aria-controls": "vb-nav-links" }, "☰");
+  const burger = el("button", { type: "button", class: "vb-tool vb-burger vb-guest-only", "aria-label": "Menu", "aria-expanded": "false", "aria-controls": "vb-nav-links" }, "☰");
   const openMenu = (open) => {
     header.classList.toggle("is-open", open);
     burger.setAttribute("aria-expanded", String(open));
@@ -29,10 +29,10 @@
 
   header.className = "vb-nav";
   header.append(el("div", { class: "vb-nav-row" },
-    el("a", { class: "vb-nav-brand", href: "visit.html", "aria-label": "Xplorea home" },
+    el("a", { class: "vb-nav-brand", href: "visit.html", "data-vb-home": true, "aria-label": "Xplorea home" },
       el("span", { class: "vb-nav-logo" }, logo), el("span", { translate: "no" }, el("b", {}, "X"), "plorea")),
-    links, search,
-    el("div", { class: "vb-end" }, el("div", { "data-vb-tools": true }), el("div", { "data-vb-account": true }), burger)));
+    links, el("a", { class: "vb-nav-back vb-member-only", href: "visit.html", "data-vb-home": true }, "← My dashboard"), search,
+    el("div", { class: "vb-end" }, el("div", { "data-vb-tools": true }), el("div", { "data-vb-account": true }), el("span", { "data-vb-logout-place": true }), burger)));
 
   // ---- Suggestions while typing ----
   const plain = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");

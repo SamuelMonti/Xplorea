@@ -171,7 +171,9 @@
       } catch (error) { status.textContent = error.message; }
       button.disabled = false;
     });
-    const guest = el("p", {}, el("a", { class: "vb-button", href: `login.html?next=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}` }, "Sign in to write a comment"));
+    // The welcome page is closed to signed-in people: they write their comment in "My bookings".
+    const back = placeId ? location.pathname.split("/").pop() + location.search : "my-bookings.html?comment=new";
+    const guest = el("p", {}, el("a", { class: "vb-button", href: `login.html?next=${encodeURIComponent(back)}` }, "Sign in to write a comment"));
     const draw = () => box.replaceChildren(list, window.VB_USER ? form : guest);
     draw();
     list.append(el("li", {}, loading()));

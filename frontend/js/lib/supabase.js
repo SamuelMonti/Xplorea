@@ -50,12 +50,18 @@
   try { known = JSON.parse(storage.getItem(USER)); } catch { /* damaged: sign in again */ }
   window.VB_USER = known && storage.getItem("vb-auth") ? known : null;
 
+  // Visitors and partners who are signed in: css/common.css hides the public navigation bar.
+  const MEMBERS = ["tourist", "partner"];
+  const mark = () => document.documentElement.toggleAttribute("data-member", MEMBERS.includes(window.VB_USER?.role));
+  mark();
+
   function remindUser(profile) {
     window.VB_USER = profile && {
       id: profile.id, name: profile.full_name, phone: profile.phone, role: profile.role, avatar: media(profile.avatar)
     };
     if (window.VB_USER) storage.setItem(USER, JSON.stringify(window.VB_USER));
     else storage.removeItem(USER);
+    mark();
     document.dispatchEvent(new Event("vb-user"));
     return window.VB_USER;
   }
@@ -74,8 +80,17 @@
 
   const PAGE_ROLE = { "partner.html": "partner", "admin.html": "admin" };
   const HOME = { tourist: "tourist.html", partner: "partner.html", admin: "admin.html" };
-  const wanted = PAGE_ROLE[location.pathname.split("/").pop()];
+  const page = location.pathname.split("/").pop();
+  const wanted = PAGE_ROLE[page];
+  // The welcome pages are for people who are not signed in. The others go to their dashboard.
+  const welcome = ["", "visit.html", "landin.html", "signup.html"].includes(page);
   const guard = (user) => {
+    if (welcome && MEMBERS.includes(user?.role)) {
+      document.documentElement.hidden = true;
+      const comment = new URLSearchParams(location.search).get("comment"); // a comment shared by someone
+      location.replace(comment ? `my-bookings.html?comment=${encodeURIComponent(comment)}` : HOME[user.role]);
+      return false;
+    }
     if (!wanted || user?.role === wanted) return true;
     location.replace(user ? HOME[user.role] : "login.html");
     return false;
@@ -87,6 +102,13 @@
     return window.VB_USER;
   });
   client.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT" && window.VB_USER) remindUser(null); });
+
+  // The browser's "back" button can show an old copy of a page: load it again if the person signed in or out since.
+  addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (Boolean(storage.getItem("vb-auth")) !== Boolean(window.VB_USER)) location.reload();
+    else guard(window.VB_USER);
+  });
 
   window.VB_DB = { client, ready, loadUser, remember, media, link, HOME };
 })();

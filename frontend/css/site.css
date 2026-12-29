@@ -221,3 +221,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 86px; }
   .vb-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vb-gallery button { height: 140px; }
 }
+
+/* ---- Signed-in person: a link to the dashboard replaces the navigation links ---- */
+.vb-nav-back { margin-right: auto; padding: 10px 9px; border-radius: 8px; color: var(--vb-accent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+html[data-theme="dark"] .vb-nav-back { color: #8fd0ae; }
+.vb-nav-back:hover { background: var(--vb-raised); }
+@media (max-width: 760px) { .vb-nav-back { padding: 10px 4px; } }
