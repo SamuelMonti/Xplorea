@@ -121,7 +121,9 @@ test('nobody reads or changes another person’s data (IDOR)', async () => {
     for (const who of [visitor.a, visitor.guest, visitor.partner]) assert.ok((await who.from(table).select('*')).error, `${table} must stay closed`);
   }
   const slot = await newSlot(72);
-  const mine = ok(await visitor.b.rpc('create_booking', booking(slot)));
+  assert.ok((await visitor.b.rpc('create_booking', booking(slot, { p_hours: 40 }))).error, 'hours are limited');
+  const mine = ok(await visitor.b.rpc('create_booking', booking(slot, { p_hours: 3 })));
+  assert.equal(ok(await visitor.b.rpc('my_bookings')).bookings[0].hours, 3);
   refused(await visitor.a.rpc('cancel_booking', { p_id: mine.id }), /not found/);
   assert.equal(ok(await visitor.a.rpc('my_bookings')).bookings.length, 0);
   refused(await visitor.a.from('notifications').select('*'));
@@ -260,12 +262,59 @@ test('booking a partner: only its owner answers, nobody else sees it', async () 
   ok(await admin.rpc('admin_set_partner', { p_id: id, p_status: before }));
 });
 
-test('comments: like once, share by address, delete only your own', async () => {
+test('a partner who is a guide joins the list of guides, and stays out of use until approved', async () => {
+  ok(await visitor.partner.from('businesses').insert({ user_id: visitor.partner.me.user.id, business_name: 'Guide Moussa', type: 'Guide' }).then(({ error }) => ({ data: 1, error })));
+  const find = async () => ok(await visitor.admin.from('guides').select('*')).find((item) => item.name === 'Guide Moussa');
+  const guide = await find();
+  assert.equal(guide.active, false);
+  ok(await visitor.admin.rpc('admin_set_partner', { p_id: guide.business_id, p_status: 'approved' }));
+  assert.equal((await find()).active, true);
+  ok(await visitor.partner.rpc('save_comment', { p_body: 'Avis d’un guide', p_rating: 4 }));
+  assert.ok((await visitor.partner.from('guides').update({ active: true }).gt('id', 0).select()).data?.length !== 1, 'only the administrator changes guides');
+  assert.ok((await visitor.partner.from('email_outbox').select('*')).error, 'names and addresses stay private');
+  ok(await visitor.admin.rpc('admin_set_partner', { p_id: guide.business_id, p_status: 'rejected' }));
+  assert.equal((await find()).active, false);
+});
+
+test('the administrator is told about every change, and nobody else', async () => {
+  const { a, partner, guest, admin } = visitor;
+  const last = async (table, action) => ok(await admin.from('admin_alerts').select('*').order('id', { ascending: false })).find((item) => item.table_name === table && item.action === action);
+  const told = await account('told@test.cm');
+  const joined = await last('profiles', 'insert');
+  assert.deepEqual([joined.source, joined.actor, joined.seen_at], ['signup', null, null]);
+  ok(await a.from('profiles').update({ phone: '+237655555555' }).eq('id', a.me.user.id).select());
+  const changed = await last('profiles', 'update');
+  assert.deepEqual([changed.source, changed.actor_id, changed.changes], ['site', a.me.user.id, { phone: null }], 'the new number itself is not copied');
+  ok(await told.rpc('save_comment', { p_body: 'Alerte', p_rating: 4 }));
+  assert.match((await last('comments', 'insert')).label, /4\/5 · Alerte/);
+  for (const who of [a, partner, guest]) {
+    const { data, error } = await who.from('admin_alerts').select('*');
+    assert.ok(error || data.length === 0, 'closed to everybody else');
+    const marked = await who.from('admin_alerts').update({ seen_at: new Date().toISOString() }).eq('id', joined.id).select();
+    assert.ok(marked.error || marked.data.length === 0);
+  }
+  assert.ok((await admin.from('admin_alerts').update({ label: 'x' }).eq('id', joined.id)).error, 'an alert cannot be rewritten');
+  assert.equal(ok(await admin.from('admin_alerts').update({ seen_at: new Date().toISOString() }).eq('id', joined.id).select('id')).length, 1);
+});
+
+test('comments: one thumb each, answers, delete only your own', async () => {
   const { a, b, partner, guest, admin } = visitor;
   const id = ok(await a.rpc('save_comment', { p_body: '<img src=x onerror=alert(1)>', p_rating: 5 }));
-  assert.equal(ok(await b.rpc('toggle_like', { p_comment: id })).likes, 1);
-  assert.equal(ok(await b.rpc('toggle_like', { p_comment: id })).likes, 0);
-  refused(await guest.rpc('toggle_like', { p_comment: id }));
+  const thumb = async (value) => ok(await b.rpc('set_thumb', { p_comment: id, p_value: value }));
+  assert.deepEqual(await thumb(1), { likes: 1, dislikes: 0, my_thumb: 1 });
+  assert.deepEqual(await thumb(-1), { likes: 0, dislikes: 1, my_thumb: -1 }, 'the other thumb replaces the first');
+  assert.deepEqual(await thumb(-1), { likes: 0, dislikes: 0, my_thumb: 0 });
+  refused(await b.rpc('set_thumb', { p_comment: id, p_value: 50 }), /not valid/);
+  refused(await guest.rpc('set_thumb', { p_comment: id, p_value: 1 }));
+  assert.ok((await b.from('comment_likes').insert({ comment_id: id, user_id: a.me.user.id })).error, 'no thumb in the name of someone else');
+  const answer = ok(await partner.rpc('reply_comment', { p_comment: id, p_body: ' Merci ! ' }));
+  refused(await guest.rpc('reply_comment', { p_comment: id, p_body: 'x' }));
+  refused(await b.rpc('reply_comment', { p_comment: id, p_body: '  ' }), /write a comment/);
+  refused(await b.rpc('reply_comment', { p_comment: answer, p_body: 'x' }), /not found/);
+  refused(await b.from('comments').delete().eq('id', answer).select());
+  const [withAnswer] = ok(await guest.rpc('list_comments', { p_id: id }));
+  assert.deepEqual([withAnswer.replies.length, withAnswer.replies[0].body, withAnswer.replies[0].role], [1, 'Merci !', 'partner']);
+  assert.ok(!ok(await guest.rpc('list_comments')).some((item) => item.id === answer), 'an answer is not a comment of its own');
   refused(await guest.rpc('save_comment', { p_body: 'x' }));
   refused(await b.from('comments').delete().eq('id', id).select());
   ok(await partner.rpc('save_comment', { p_body: 'Bienvenue !' }));
@@ -321,7 +370,9 @@ test('the server: other websites, private files, headers and secrets', async () 
 });
 
 test('the assistant answers from the website’s content', async () => {
-  const ask = async (message, lang) => (await api(null, 'POST', '/api/chat', { message, lang })).data.answer;
+  assert.equal((await api(null, 'POST', '/api/chat', { message: 'Bonjour' })).status, 401, 'an account is needed');
+  const { access_token: token } = (await visitor.a.auth.getSession()).data.session;
+  const ask = async (message, lang) => (await api(null, 'POST', '/api/chat', { message, lang }, { Authorization: `Bearer ${token}` })).data.answer;
   assert.match(await ask('Quelle est l’histoire de Doumé ?', 'fr'), /Allemands/);
   assert.match(await ask('Can I cancel my booking?', 'en'), /5 hours/);
   assert.match(await ask('Où dormir ?', 'fr'), /Hotel One|adresse de ce type/);

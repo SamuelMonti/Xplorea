@@ -34,6 +34,9 @@
         <button class="nav-item is-active" type="button" data-section="dashboard">
           <span aria-hidden="true">▦</span> Dashboard
         </button>
+        <button class="nav-item" type="button" data-section="activity">
+          <span aria-hidden="true">◉</span> Activity <b class="alert-count" data-alert-count hidden></b>
+        </button>
         <button class="nav-item" type="button" data-section="sites">
           <span aria-hidden="true">◈</span> Sites
         </button>
@@ -87,7 +90,7 @@
 
     <main class="main-content">
       <header class="topbar">
-        <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">☰<b class="alert-count" data-alert-count hidden></b></button>
         <div class="page-heading">
           <h1 id="page-title">Dashboard</h1>
           <p id="page-subtitle">Welcome back. Here’s what’s happening in Bertoua today.</p>
@@ -99,7 +102,7 @@
             <input id="global-search" type="search" placeholder="Search sites, partners, users..." aria-label="Search sites, partners, and users">
             <kbd>⌘K</kbd>
           </label>
-          <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
+          <button class="icon-button notification-button" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0"></path></svg><b class="alert-count" data-alert-count hidden></b></button>
           <button class="button button-primary top-add-button" type="button" data-open-site-form>
             <span aria-hidden="true">＋</span> Add New Site
           </button>
@@ -246,6 +249,13 @@
         </section>
       </section>
 
+      <section class="view-section" id="activity-section" data-view="activity" hidden>
+        <section class="panel panel-first">
+          <div class="panel-heading"><div><h2>What happened</h2><p>Changes made on the website or directly in Supabase. This page updates by itself.</p></div></div>
+          <ul class="alert-list" id="alert-list"><li>Loading...</li></ul>
+        </section>
+      </section>
+
       <section class="view-section" id="bookings-section" data-view="bookings" hidden>
         <section class="panel panel-first" data-table="bookings"></section>
         <section class="panel" data-table="business-bookings"></section>
@@ -325,6 +335,7 @@
   <script src="vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/admin.js" defer></script>
   <script src="js/admin-content.js" defer></script>
+  <script src="js/admin-activity.js" defer></script>
   <script src="js/effects.js"></script>
 </body>
 </html>

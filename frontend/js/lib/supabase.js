@@ -84,18 +84,26 @@
   const wanted = PAGE_ROLE[page];
   // The welcome pages are for people who are not signed in. The others go to their dashboard.
   const welcome = ["", "visit.html", "landin.html", "signup.html"].includes(page);
+  // Without an account, only the welcome page, the destinations and the sign-in and sign-up forms can be seen.
+  const members = ["tourist.html", "reserve.html", "my-bookings.html", "comments.html"].includes(page);
   const guard = (user) => {
+    if (members && !user) {
+      document.documentElement.hidden = true;
+      location.replace(`signup.html?next=${encodeURIComponent(page + location.search)}`);
+      return false;
+    }
     if (welcome && MEMBERS.includes(user?.role)) {
       document.documentElement.hidden = true;
       const comment = new URLSearchParams(location.search).get("comment"); // a comment shared by someone
-      location.replace(comment ? `my-bookings.html?comment=${encodeURIComponent(comment)}` : HOME[user.role]);
+      location.replace(comment ? `comments.html?comment=${encodeURIComponent(comment)}` : HOME[user.role]);
       return false;
     }
     if (!wanted || user?.role === wanted) return true;
     location.replace(user ? HOME[user.role] : "login.html");
     return false;
   };
-  guard(window.VB_USER);
+  // A saved session without its account yet: wait for the answer of loadUser.
+  if (window.VB_USER || !storage.getItem("vb-auth")) guard(window.VB_USER);
 
   const ready = loadUser().then((user) => { guard(user); return user; }).catch((error) => {
     console.error("Could not check the account:", error.message);

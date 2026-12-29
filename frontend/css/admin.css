@@ -695,3 +695,21 @@ html[data-theme="dark"] { color: #e2e9e5; background: #1e2a24; }
 /* Xplorea logo: a picture, so no circle behind it */
 html .brand .brand-mark { border: 0; border-radius: 0; background: none; }
 .brand-mark img { display: block; width: 100%; height: 100%; border-radius: 26%; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 45%); }
+
+/* ---- Alerts ---- */
+.notification-button, .mobile-menu-button { position: relative; }
+.notification-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.alert-count { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 10px; color: #fff; background: #c93226; font-size: 11px; font-weight: 700; }
+.nav-item .alert-count { margin-left: auto; }
+.notification-button .alert-count, .mobile-menu-button .alert-count { position: absolute; top: -8px; right: -8px; }
+.alert-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.alert-list > li { padding: 14px 18px; border-top: 1px solid var(--vb-line); font-size: 14px; }
+.alert-line { display: flex; align-items: flex-start; gap: 13px; }
+.alert-line.is-new { background: rgb(36 160 100 / 10%); }
+.alert-line > div { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.alert-line div > span { overflow-wrap: anywhere; }
+.alert-line small { color: var(--vb-muted); font-size: 12px; overflow-wrap: anywhere; }
+.alert-line em { padding: 2px 8px; border-radius: 9px; color: #fff; background: #1d7a4f; font-size: 11px; font-style: normal; font-weight: 700; }
+.alert-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: #1d7a4f; }
+.alert-update .alert-icon { background: #b3690f; }
+.alert-delete .alert-icon { background: #b93325; }

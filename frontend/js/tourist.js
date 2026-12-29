@@ -658,7 +658,7 @@ async function sendChatMessage(event) {
   sendButton.disabled = true;
 
   try {
-    const result = await api("/api/chat", "POST", { message });
+    const result = await api("/api/chat", "POST", { message, lang: window.VB.lang });
     const answer = result.answer ?? result.reply;
 
     if (typeof answer !== "string" || !answer.trim()) {
@@ -941,6 +941,13 @@ for (const dialog of [reviewUi.dialog, contactDialog, detailsDialog]) {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog || event.target.closest("[data-close-dialog]")) dialog.close();
   });
+}
+
+// Someone who wanted to talk to the assistant on the welcome page finds it open here, with their question.
+const arrival = new URLSearchParams(location.search);
+if (arrival.has("chat")) {
+  elements.chatInput.value = (arrival.get("q") || "").slice(0, 500);
+  setChatOpen(true);
 }
 
 // Links from the home page can ask for one category.

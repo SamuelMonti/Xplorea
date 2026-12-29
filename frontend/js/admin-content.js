@@ -157,7 +157,7 @@
     table("bookings", "Bookings", null, [
       ["Visitor", (row) => el("div", { class: "partner-name", translate: "no" }, el("strong", {}, row.name), el("small", {}, `${row.email} · ${row.phone}`))],
       ["Visit", (row) => el("div", { class: "partner-name", translate: "no" }, el("strong", {}, row.place), el("small", {}, date(row.starts_at, { dateStyle: "medium", timeStyle: "short" })))],
-      ["People", (row) => el("span", {}, el("span", {}, `${row.people} · `), el("span", {}, GROUPS[row.group_type]), " · ", el("span", {}, row.mode === "private" ? "Private visit" : "Shared visit"))],
+      ["People", (row) => el("span", {}, el("span", {}, `${row.people} · `), row.hours ? el("span", {}, row.hours === 1 ? "1 hour" : `${row.hours} hours`) : null, row.hours ? " · " : null, el("span", {}, GROUPS[row.group_type]), " · ", el("span", {}, row.mode === "private" ? "Private visit" : "Shared visit"))],
       ["Total", (row) => user(money(row.total_price))], ["Status", (row) => (row.status === "cancelled" ? "Cancelled" : "Booked")], ["Payment", (row) => PAYMENTS[row.payment_status]],
       ["Actions", (row) => el("div", { class: "row-actions" },
         row.status === "confirmed" && row.payment_status === "unpaid" ? small("Mark as paid", "approve", pay(row, "paid")) : null,

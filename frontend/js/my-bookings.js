@@ -28,7 +28,7 @@
     const cancelled = item.status === "cancelled";
     return el("article", { class: "vb-row" },
       el("div", {}, el("h3", { translate: "no" }, name(item)), el("p", { translate: "no" }, date(item.starts_at)),
-        el("p", {}, el("span", {}, size(item.people)), " · ", el("span", {}, GROUPS[item.group_type]), " · ", el("span", {}, item.mode === "private" ? "Private visit" : "Shared visit"), " · ", el("span", { translate: "no" }, money(item.total_price))),
+        el("p", {}, el("span", {}, size(item.people)), " · ", item.hours ? el("span", {}, item.hours === 1 ? "1 hour" : `${item.hours} hours`) : null, item.hours ? " · " : null, el("span", {}, GROUPS[item.group_type]), " · ", el("span", {}, item.mode === "private" ? "Private visit" : "Shared visit"), " · ", el("span", { translate: "no" }, money(item.total_price))),
         item.guide && !cancelled ? el("p", {}, el("span", {}, "Your guide:"), " ", el("span", { translate: "no" }, [item.guide, item.guide_phone].filter(Boolean).join(" · "))) : null,
         el("p", {}, el("span", { class: "vb-tag" }, cancelled ? "Cancelled" : past ? "Finished" : "Booked"), " ",
           cancelled && item.payment_status === "unpaid" ? null : el("span", { class: "vb-tag" }, PAYMENTS[item.payment_status])),
@@ -88,9 +88,7 @@
     $("bookings").replaceChildren(parts.loading());
     const user = await window.VB_DB.ready;
     if (!user) { location.replace(`login.html?next=${encodeURIComponent(`my-bookings.html${location.search}`)}`); return; }
-    parts.comments($("site-comments"));
     await load();
-    if (new URLSearchParams(location.search).has("comment")) $("comments").scrollIntoView();
     setInterval(() => { if (!document.hidden && !document.querySelector("button:disabled")) load(); }, 30000);
   })();
 })();

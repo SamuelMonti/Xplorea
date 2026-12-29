@@ -38,9 +38,20 @@
   fill($("home-faq"), async () => unwrap(await client.from("faqs").select("*").eq("published", true).order("sort")).map((item) =>
     el("details", { name: "faq", translate: "no" }, el("summary", {}, item[`question_${lang}`]), el("p", {}, item[`answer_${lang}`]))));
 
+  // The assistant is for people who have an account: the others are first asked to create one.
+  function askAssistant(question = "") {
+    const next = `tourist.html?chat=open${question ? `&q=${encodeURIComponent(question.trim().slice(0, 300)).replace(/[!'()*~]/g, (letter) => `%${letter.charCodeAt(0).toString(16)}`)}` : ""}`;
+    if (window.VB_USER) location.href = next;
+    else window.VB.askForAccount(next, "To talk to the assistant, you need an account. It is free and takes one minute.");
+  }
+  document.querySelectorAll("[data-ask-ai]").forEach((button) => button.addEventListener("click", () => {
+    askAssistant(button.hasAttribute("data-question") ? button.textContent.trim() : "");
+  }));
+
   const form = $("ask-form");
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!window.VB_USER) { askAssistant(form.elements.question.value); return; }
     const button = form.querySelector("button");
     const answer = $("ask-answer");
     button.disabled = true;

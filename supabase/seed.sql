@@ -325,3 +325,6 @@ insert into public.slots (place_id, guide_id, starts_at, capacity)
 select p.id, (select min(id) from public.guides), (current_date + d) + time '07:00' at time zone 'UTC', 7
 from public.places p cross join generate_series(2, 32, 3) d where p.is_test
 on conflict (place_id, starts_at) do nothing;
+
+-- This first content is not news for the administrator: remove the alerts it has just created.
+delete from public.admin_alerts where created_at = now();

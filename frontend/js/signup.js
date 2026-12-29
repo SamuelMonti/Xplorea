@@ -8,8 +8,12 @@
   const $ = (id) => document.getElementById(id);
   const form = $("register-form");
 
-  if (new URLSearchParams(location.search).get("next")?.startsWith("reserve")) {
-    notice("info", el("strong", {}, "To book a visit, create your account first."));
+  // Why the person was sent here.
+  const wanted = new URLSearchParams(location.search).get("next");
+  if (wanted) {
+    notice("info", el("strong", {}, wanted.startsWith("reserve") ? "To book a visit, create your account first."
+      : /^(comments|destination\.)/.test(wanted) ? "To give your opinion, create your account first."
+        : wanted.includes("chat=") ? "To talk to the assistant, create your account first." : "To see this page, create your account first."));
   }
 
   // ---- Picture ----

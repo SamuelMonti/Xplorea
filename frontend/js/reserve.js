@@ -3,7 +3,7 @@
 // Booking form. Places left and prices come from the database and refresh by themselves;
 // the database decides again when the form is sent, so a visit can never go over 7 people.
 (() => {
-  const { el, t, rpc, date, money, toast, saved } = window.VB;
+  const { el, t, rpc, date, money, popup } = window.VB;
   const parts = window.VB_PARTS;
   const $ = (id) => document.getElementById(id);
   const form = $("booking");
@@ -16,6 +16,7 @@
   const place = () => places.find((item) => String(item.id) === form.elements.place.value);
   const slot = () => slots.find((item) => String(item.id) === value("slot"));
   const people = () => Number(form.elements.people.value);
+  const hours = () => Number(form.elements.hours.value);
 
   // Is there room for this group, at this time?
   const fits = (item) => item && people() <= item.left && (value("mode") !== "private" || item.private_ok);
@@ -39,6 +40,7 @@
     $("send").textContent = waiting ? "Join the waiting list" : "Confirm my booking";
     $("send").disabled = !item;
     $("sum-when").textContent = item ? date(item.starts_at) : "—";
+    $("sum-hours").textContent = hours() === 1 ? "1 hour" : `${hours()} hours`;
     $("sum-guide").textContent = item?.guide || "—";
     if (!place()) return;
     try {
@@ -92,12 +94,15 @@
     $("send").disabled = true;
     status.textContent = "Please wait...";
     try {
-      await rpc(waiting ? "join_waitlist" : "create_booking", {
-        p_slot: slot().id, p_people: people(), p_group: value("group"), p_mode: value("mode"), p_phone: form.elements.phone.value.trim()
+      const made = await rpc(waiting ? "join_waitlist" : "create_booking", {
+        p_slot: slot().id, p_people: people(), p_group: value("group"), p_mode: value("mode"), p_phone: form.elements.phone.value.trim(), p_hours: hours()
       });
+      // The confirmation is only shown once the booking has been read back from the database.
+      const stored = await rpc("my_bookings").then(({ bookings, waitlist }) => (waiting ? waitlist.some((item) => item.id === made)
+        : bookings.some((item) => item.id === made.id && item.status === "confirmed")), () => false);
       if (!waiting) window.VB_DB.server("/api/emails", "POST").catch(() => {});
       status.textContent = "";
-      saved();
+      if (stored) popup(waiting ? "You are on the waiting list" : "Your booking is confirmed!", waiting ? "We will tell you if a place becomes free." : "It has been saved. See you soon in the East!");
       form.replaceChildren(el("div", { class: "vb-state" }, el("strong", {}, waiting ? "You are on the waiting list" : "Your visit is booked!"),
         el("p", {}, waiting ? "If a place becomes free, you will get a notification on this website. You will have 2 hours to accept it."
           : "You will find it in My bookings. Payment will be made later: we will tell you how."),

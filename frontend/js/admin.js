@@ -9,6 +9,7 @@
   const state = { sites: [], partners: [], users: [], reviews: [] };
   const SUBTITLES = {
     dashboard: ["Dashboard", "Welcome back. Here’s what’s happening in Bertoua today."],
+    activity: ["Activity", "Everything that changes in the database."],
     sites: ["Sites", "Manage the places visitors can discover."],
     partners: ["Partners", "Review and manage tourism partners."],
     users: ["Users", "Everyone with an Xplorea account."],
@@ -305,7 +306,7 @@
     show(item.dataset.goSection);
   }));
   $(".sidebar-promo a").addEventListener("click", (event) => { event.preventDefault(); show("dashboard"); });
-  $(".notification-button").addEventListener("click", () => show("partners"));
+  $(".notification-button").addEventListener("click", () => show("activity"));
   $("#mobile-menu-button").addEventListener("click", () => toggleMenu(!$("#admin-sidebar").classList.contains("is-open")));
 
   $("#global-search").addEventListener("input", render);
@@ -344,8 +345,6 @@
     document.dispatchEvent(new CustomEvent("vb-admin", { detail: { sites, photos, bookings, businessBookings, refresh } }));
 
     for (const name of ["sites", "tourists", "partners", "pending"]) $(`#stat-${name}`).textContent = stats[name];
-    $(".notification-button i").hidden = stats.pending === 0;
-    $(".notification-button i").style.display = stats.pending === 0 ? "none" : "";
 
     const filter = $("#site-category-filter");
     const selected = filter.value;

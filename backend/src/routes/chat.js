@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const router = require('express').Router();
 const { rateLimit } = require('express-rate-limit');
 const { Anthropic } = require('@anthropic-ai/sdk');
-const { asVisitor, unwrap } = require('../supabase');
+const { asVisitor, unwrap, requireUser } = require('../supabase');
 const { text } = require('../validate');
 
 const limiter = rateLimit({
@@ -123,7 +123,9 @@ async function basicAnswer(message, lang) {
     : `I can help you find nature, culture, hotels or restaurants. For example: ${list}. What are you looking for?`;
 }
 
+// Only people who have an account may use the assistant.
 router.post('/', limiter, async (req, res) => {
+  await requireUser(req);
   const message = text(req.body?.message, 'Message', 1000, true);
   const lang = ['fr', 'en'].includes(req.body.lang) ? req.body.lang : null;
   if (!hasClaude()) return res.json({ answer: await basicAnswer(message, lang), source: 'basic' });

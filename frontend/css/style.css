@@ -1218,7 +1218,7 @@ a {
 /* ---- Signed-in person, map pin and details ---- */
 .my-strip { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 18px; padding: 10px 12px; border: 1px solid #e5eee7; border-radius: 11px; background: #f8fbf8; font-size: 14px; }
 .my-strip strong { min-width: 0; overflow: hidden; flex: 1 1 90px; text-overflow: ellipsis; }
-.my-strip-links { display: flex; gap: 6px; }
+.my-strip-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .map-panel { isolation: isolate; }
 .map-panel .map-location-pill { max-width: calc(100% - 76px); height: auto; min-height: 34px; padding: 6px 12px; line-height: 1.4; }
 .map-location-pill[role="status"] { font-size: 13px; }

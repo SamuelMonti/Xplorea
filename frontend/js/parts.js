@@ -98,69 +98,190 @@
   const gallery = (photos) => photos.map((item) => el("button", { type: "button", onclick: () => openPhoto(item) },
     el("img", { src: media(item.url), alt: "", loading: "lazy" }), el("span", { translate: "no" }, item[`caption_${lang}`])));
 
-  // ---- Comments: read, write, like, share ----
-  function commentCard(item, reload) {
-    const place = item[`place_${lang}`] || item.place_fr || item.business_name;
-    const like = el("button", { class: "vb-mini", type: "button", "aria-pressed": String(item.liked), "aria-label": "Like" });
-    const drawLike = () => {
-      like.setAttribute("aria-pressed", String(item.liked));
-      like.replaceChildren(el("span", { "aria-hidden": "true" }, item.liked ? "♥" : "♡"), String(item.likes));
-    };
-    drawLike();
-    like.addEventListener("click", async () => {
-      if (!window.VB_USER) { toast("Sign in to like a comment.", "error"); return; }
-      like.disabled = true;
-      try { Object.assign(item, await rpc("toggle_like", { p_comment: item.id })); drawLike(); } catch (error) { toast(error.message, "error"); }
-      like.disabled = false;
-    });
-    async function share() {
-      const url = new URL(`visit.html?comment=${item.id}#comments`, location.href).href;
-      const message = `${item.body || place || "Xplorea"} – ${item.author}`;
-      if (navigator.share) {
-        try { await navigator.share({ title: "Xplorea", text: message, url }); } catch { /* closed by the person */ }
-        return;
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`, "_blank", "noopener");
+  // ---- Comments: read, write, thumbs up and down, answer, share ----
+  // Invented people, shown until five real comments exist. The "Example" label must stay: these are not real opinions.
+  const EXAMPLES = [
+    ["aicha", "Aïcha M.", 5, "J’ai préparé mon week-end à Bertoua en quelques minutes. La carte et les distances sont très pratiques.", "I planned my weekend in Bertoua in a few minutes. The map and the distances are very handy."],
+    ["jean", "Jean-Paul N.", 5, "Site clair et facile à utiliser, même sur mon téléphone. J’ai trouvé un guide rapidement.", "Clear and easy to use, even on my phone. I found a guide quickly."],
+    ["clarisse", "Clarisse E.", 4, "J’aime beaucoup les photos et l’histoire de chaque lieu. Cela donne envie de voyager dans l’Est.", "I love the photos and the story of each place. It makes me want to travel in the East."],
+    ["ibrahim", "Ibrahim S.", 5, "La réservation est simple et on voit tout de suite les places qui restent. Bravo !", "Booking is simple and you see at once how many places are left. Well done!"],
+    ["sandrine", "Sandrine T.", 4, "Une belle façon de découvrir notre région. J’attends encore plus de restaurants !", "A lovely way to discover our region. I am waiting for even more restaurants!"]
+  ].map(([picture, author, rating, fr, en]) => ({ example: true, author, rating, body: lang === "fr" ? fr : en, picture: `images/examples/${picture}.svg` }));
+
+  const starsOf = (rating) => el("span", { class: "stars", role: "img", "aria-label": `${rating} out of 5 stars` }, "★".repeat(rating) + "☆".repeat(5 - rating));
+  const personOf = (item, line) => [avatar({ name: item.author, avatar: item.picture || media(item.avatar) }),
+    el("div", {}, el("strong", { translate: "no" }, item.author), " ",
+      item.example ? el("span", { class: "vb-tag" }, "Example") : item.role === "partner" ? el("span", { class: "vb-tag" }, "Partner") : null,
+      line ? el("small", { translate: "no" }, line) : null)];
+  const day = (item) => date(item.created_at, { dateStyle: "medium" });
+
+  function thumbIcon() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M7 10v11H3V10zM7 10l5-8c2 0 3 1 3 3l-1 4h6c1 0 2 1 2 2l-2 8c0 1-1 2-2 2H7");
+    svg.append(path);
+    return svg;
+  }
+
+  // Only people with an account can react. The others go to the sign-up form.
+  function needAccount(page = "comments.html?comment=new") {
+    if (window.VB_USER) return false;
+    location.href = `signup.html?next=${encodeURIComponent(page)}`;
+    return true;
+  }
+
+  async function shareComment(item, place) {
+    const url = new URL(`visit.html?comment=${item.id}#comments`, location.href).href;
+    const message = `${item.body || place || "Xplorea"} – ${item.author}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Xplorea", text: message, url }); } catch { /* closed by the person */ }
+      return;
     }
-    return el("li", { class: `vb-comment${String(item.id) === new URLSearchParams(location.search).get("comment") ? " is-wanted" : ""}` },
-      el("header", {}, avatar({ name: item.author, avatar: media(item.avatar) }),
-        el("div", {}, el("strong", { translate: "no" }, item.author), item.role === "partner" ? " " : null, item.role === "partner" ? el("span", { class: "vb-tag" }, "Partner") : null,
-          el("small", { translate: "no" }, [place, date(item.created_at, { dateStyle: "medium" })].filter(Boolean).join(" · ")))),
-      item.rating ? el("span", { class: "stars", role: "img", "aria-label": `${item.rating} out of 5 stars` }, "★".repeat(item.rating) + "☆".repeat(5 - item.rating)) : null,
-      item.body ? el("p", { translate: "no" }, item.body) : null,
-      el("footer", {}, like, el("button", { class: "vb-mini", type: "button", onclick: share }, "Share"),
-        item.mine ? el("button", { class: "vb-mini", type: "button", onclick: async () => {
-          if (!confirm(t("Delete this comment?"))) return;
-          try { unwrap(await client.from("comments").delete().eq("id", item.id)); reload(); } catch (error) { toast(error.message, "error"); }
-        } }, "Delete") : null));
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`, "_blank", "noopener");
+  }
+
+  async function deleteComment(id, after) {
+    if (!confirm(t("Delete this comment?"))) return;
+    try { unwrap(await client.from("comments").delete().eq("id", id)); after(); } catch (error) { toast(error.message, "error"); }
+  }
+
+  // One comment. "copy" is the second, hidden half of the moving line: same card, but skipped by the keyboard and screen readers.
+  function commentCard(item, { reload, open, copy = false }) {
+    const place = item[`place_${lang}`] || item.place_fr || item.business_name;
+    const off = copy ? { tabindex: "-1" } : {};
+    const wanted = !item.example && String(item.id) === new URLSearchParams(location.search).get("comment");
+    const card = el("li", { class: `vb-comment${wanted ? " is-wanted" : ""}`, "aria-hidden": copy ? "true" : null, "data-copy": copy },
+      el("header", {}, ...personOf(item, item.example ? null : [place, day(item)].filter(Boolean).join(" · "))),
+      item.rating ? starsOf(item.rating) : null,
+      item.body ? el("p", { translate: "no" }, item.body) : null);
+    if (item.example) return card;
+
+    const thumbs = [[1, "likes", "Thumb up"], [-1, "dislikes", "Thumb down"]].map(([value, field, label]) => {
+      const count = el("b", { translate: "no" });
+      const button = el("button", { class: "vb-mini", type: "button", "data-thumb": value, "aria-label": label, title: label, ...off }, thumbIcon(), count);
+      const draw = () => { count.textContent = item[field]; button.setAttribute("aria-pressed", String(item.my_thumb === value)); };
+      button.addEventListener("click", async () => {
+        if (needAccount(`comments.html?comment=${item.id}`)) return;
+        button.disabled = true;
+        try {
+          Object.assign(item, await rpc("set_thumb", { p_comment: item.id, p_value: value }));
+          item.draws.forEach((again) => again());
+        } catch (error) { toast(error.message, "error"); }
+        button.disabled = false;
+      });
+      (item.draws ??= []).push(draw);
+      draw();
+      return button;
+    });
+    card.append(el("footer", {}, ...thumbs,
+      open ? el("button", { class: "vb-mini", type: "button", onclick: () => open(item), ...off }, el("span", {}, "Answer"), item.replies.length ? el("b", { translate: "no" }, item.replies.length) : null) : null,
+      el("button", { class: "vb-mini", type: "button", onclick: () => shareComment(item, place), ...off }, "Share"),
+      item.mine ? el("button", { class: "vb-mini", type: "button", onclick: () => deleteComment(item.id, reload), ...off }, "Delete") : null));
+    return card;
+  }
+
+  // The whole comment with its answers, in a window.
+  function openTalk(item, reload) {
+    const body = el("div", { class: "vb-talk" });
+    const status = el("p", { class: "vb-status", role: "status" });
+    const dialog = el("dialog", { class: "vb-dialog", "aria-labelledby": "vb-talk-title" },
+      el("div", { class: "vb-dialog-heading" }, el("h2", { id: "vb-talk-title" }, "Answers"),
+        el("button", { class: "vb-tool", type: "button", "aria-label": "Close", onclick: () => dialog.close() }, "✕")), body);
+    const again = async () => {
+      const [fresh] = await rpc("list_comments", { p_id: item.id });
+      if (fresh) { item = fresh; draw(); } else dialog.close();
+      reload();
+    };
+    function draw() {
+      const text = el("textarea", { id: "vb-answer", rows: "3", maxlength: "1000", required: true });
+      const form = el("form", {}, el("label", { for: "vb-answer" }, "Your answer"), text, el("button", { class: "vb-button", type: "submit" }, "Send my answer"), status);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        button.disabled = true;
+        status.textContent = "Please wait...";
+        try {
+          await rpc("reply_comment", { p_comment: item.id, p_body: text.value });
+          status.textContent = "";
+          await again();
+        } catch (error) { status.textContent = error.message; button.disabled = false; }
+      });
+      body.replaceChildren(commentCard(item, { reload: again }),
+        item.replies.length ? el("ul", { class: "vb-replies" }, ...item.replies.map((reply) => el("li", {},
+          el("header", {}, ...personOf(reply, day(reply))), el("p", { translate: "no" }, reply.body),
+          reply.mine ? el("button", { class: "vb-mini", type: "button", onclick: () => deleteComment(reply.id, again) }, "Delete") : null)))
+          : el("p", {}, "No answer yet."),
+        window.VB_USER ? form : el("p", {}, el("a", { class: "vb-button", href: `signup.html?next=${encodeURIComponent(`comments.html?comment=${item.id}`)}` }, "Create my account to answer")));
+    }
+    draw();
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   function comments(box, placeId = null) {
-    const list = el("ul", { class: "vb-comments" });
+    const list = el("div", {}, loading());
+    const summary = el("div", { class: "vb-rating" });
     const status = el("p", { class: "vb-status", role: "status" });
+    const query = new URLSearchParams(location.search).get("comment");
+    let paused = false;
+    let first = true;
+
     const reload = async () => {
+      let found;
       try {
-        const found = await rpc("list_comments", placeId ? { p_place: placeId } : {});
-        const wanted = new URLSearchParams(location.search).get("comment");
-        found.sort((a, b) => (String(b.id) === wanted) - (String(a.id) === wanted));
-        list.replaceChildren(...found.slice(0, 12).map((item) => commentCard(item, reload)));
-        if (!found.length) list.replaceChildren(el("li", { class: "vb-state" }, "No comments yet. Be the first!"));
-      } catch (error) {
-        list.replaceChildren(el("li", {}, failed(error, reload)));
+        found = await rpc("list_comments", placeId ? { p_place: placeId } : {});
+      } catch (error) { list.replaceChildren(failed(error, reload)); return; }
+      const open = (item) => openTalk(item, reload);
+      found.sort((a, b) => (String(b.id) === query) - (String(a.id) === query));
+      const rated = found.filter((item) => item.rating);
+      const shown = found.slice(0, 20);
+      if (!placeId) shown.push(...EXAMPLES.slice(0, Math.max(0, 5 - shown.length)));
+
+      const average = rated.reduce((sum, item) => sum + item.rating, 0) / (rated.length || 1);
+      summary.replaceChildren(...(rated.length ? [starsOf(Math.round(average)), el("strong", { translate: "no" }, `${average.toFixed(1)} / 5`),
+        el("span", {}, rated.length === 1 ? "1 review" : `${rated.length} reviews`)] : []));
+
+      if (shown.length < 4) {
+        list.replaceChildren(shown.length ? el("ul", { class: "vb-comments" }, ...shown.map((item) => commentCard(item, { reload, open })))
+          : el("div", { class: "vb-state" }, "No comments yet. Be the first!"));
+      } else {
+        // The line is written twice, so it can start again without a jump.
+        const track = el("ul", { class: "vb-marquee-track" }, ...[false, true].flatMap((copy) => shown.map((item) => commentCard(item, { reload, open, copy }))));
+        const line = el("div", { class: "vb-marquee" }, track);
+        line.style.setProperty("--vb-marquee-time", `${shown.length * 9}s`);
+        const pause = el("button", { class: "vb-mini", type: "button" });
+        const draw = () => {
+          line.classList.toggle("is-paused", paused);
+          pause.textContent = paused ? "►" : "❚❚";
+          pause.setAttribute("aria-label", paused ? "Move the comments" : "Stop the comments");
+        };
+        pause.addEventListener("click", () => { paused = !paused; draw(); });
+        draw();
+        summary.append(pause);
+        list.replaceChildren(line);
       }
+      const wanted = first && found.find((item) => String(item.id) === query);
+      first = false;
+      if (wanted) open(wanted);
     };
-    const stars = el("fieldset", { class: "vb-stars" }, ...[5, 4, 3, 2, 1].flatMap((value) => [
+
+    const stars = el("fieldset", { class: "vb-stars" }, el("legend", { class: "visually-hidden" }, "Your mark out of 5"), ...[5, 4, 3, 2, 1].flatMap((value) => [
       el("input", { type: "radio", name: "rating", id: `vb-star-${value}`, value }),
       el("label", { for: `vb-star-${value}`, title: `${value} out of 5 stars`, "aria-label": `${value} out of 5 stars` }, "★")
     ]));
-    const form = el("form", { class: "vb-form" }, el("strong", {}, "Share your opinion"), stars,
+    const form = el("form", { class: "vb-form" }, el("strong", {}, placeId ? "Share your opinion" : "Give your opinion about Xplorea"), stars,
       el("label", { for: "vb-comment-text" }, "Your comment"), el("textarea", { id: "vb-comment-text", name: "body", rows: "4", maxlength: "1000", required: !placeId }),
       el("div", {}, el("button", { class: "vb-button", type: "submit" }, "Publish")), status);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = form.querySelector('[type="submit"]');
       const rating = Number(new FormData(form).get("rating")) || null;
-      if (placeId && !rating) { status.textContent = "Please choose a number of stars."; return; }
+      if (!rating) { status.textContent = "Please choose a number of stars."; return; }
       button.disabled = true;
       try {
         await rpc("save_comment", { p_body: form.elements.body.value, p_rating: rating, ...(placeId ? { p_place: placeId } : {}) });
@@ -171,12 +292,10 @@
       } catch (error) { status.textContent = error.message; }
       button.disabled = false;
     });
-    // The welcome page is closed to signed-in people: they write their comment in "My bookings".
-    const back = placeId ? location.pathname.split("/").pop() + location.search : "my-bookings.html?comment=new";
-    const guest = el("p", {}, el("a", { class: "vb-button", href: `login.html?next=${encodeURIComponent(back)}` }, "Sign in to write a comment"));
-    const draw = () => box.replaceChildren(list, window.VB_USER ? form : guest);
+    const guest = el("div", { class: "vb-invite" }, el("strong", {}, "Have you tried Xplorea?"), el("p", {}, "Create your account to give your opinion, react to the comments and answer them."),
+      el("a", { class: "vb-button", href: `signup.html?next=${encodeURIComponent(placeId ? location.pathname.split("/").pop() + location.search : "comments.html?comment=new")}` }, "Give my opinion"));
+    const draw = () => box.replaceChildren(summary, list, window.VB_USER ? form : guest);
     draw();
-    list.append(el("li", {}, loading()));
     document.addEventListener("vb-user", draw);
     window.VB_DB.ready.then(reload);
   }

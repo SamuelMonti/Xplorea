@@ -272,3 +272,5 @@ html[data-member] .vb-guest-only, html:not([data-member]) .vb-member-only { disp
   .vb-logout { width: 36px; justify-content: center; padding: 0; }
   .vb-logout-text { display: none; }
 }
+
+.visually-hidden { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }

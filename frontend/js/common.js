@@ -163,11 +163,11 @@
   const money = (value) => `${Number(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")} FCFA`;
 
   // ---- Booking needs an account ----
-  function askForAccount(next) {
+  function askForAccount(next, reason = "To book a visit, you need an account. It is free and takes one minute.") {
     const after = encodeURIComponent(next);
     const dialog = el("dialog", { class: "vb-dialog vb-account-dialog", "aria-labelledby": "vb-need-title" },
       el("h2", { id: "vb-need-title" }, "Create your account first"),
-      el("p", {}, "To book a visit, you need an account. It is free and takes one minute."),
+      el("p", {}, reason),
       el("div", { class: "vb-actions" },
         el("a", { class: "vb-button", href: `signup.html?next=${after}` }, "Create my account"),
         el("a", { class: "vb-button vb-button-plain", href: `login.html?next=${after}` }, "I already have an account")));
@@ -270,6 +270,7 @@
       el("strong", { translate: "no" }, user.name),
       el("a", { href: HOME[user.role] }, "My dashboard"),
       el("a", { href: "my-bookings.html" }, "My bookings", count),
+      el("a", { href: "comments.html" }, "Comments and reviews"),
       el("button", { type: "button", "data-open-profile": true }, "My profile"),
       el("button", { type: "button", onclick: () => logout().catch((error) => { message.textContent = error.message; }) }, "Sign out"),
       message);
