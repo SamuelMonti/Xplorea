@@ -47,6 +47,12 @@
           parts.mapFrame(place, words.name),
           el("p", {}, el("strong", {}, parts.distance(place.km)), place.km ? el("span", {}, " in a straight line. The road is longer.") : null),
           el("a", { class: "vb-button vb-button-plain", href: parts.routeLink(place), target: "_blank", rel: "noopener" }, "Route in Google Maps"),
+          el("button", { class: "vb-button vb-button-plain", type: "button", onclick: async () => {
+            try {
+              if (navigator.share) await navigator.share({ title: words.name, text: words.summary, url: location.href });
+              else { await navigator.clipboard.writeText(location.href); toast("Link copied."); }
+            } catch (error) { if (error.name !== "AbortError") toast("The link could not be shared.", "error"); }
+          } }, "Share this place"),
           locate, mine)));
     parts.comments(reviews, place.id);
   }

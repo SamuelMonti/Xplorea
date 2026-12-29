@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="green">#163A2A</color>
+  <color name="orange">#F2A24A</color>
+  <color name="page">#F8F6EF</color>
+  <color name="ink">#1D2922</color>
+  <string name="app_name" translatable="false">Xplorea</string>
+  <string name="offline_title">No internet connection</string>
+  <string name="offline_text">Check your mobile data or Wi-Fi, then try again.</string>
+  <string name="retry">Try again</string>
+  <string name="no_app">No application on this phone can open this link.</string>
+  <style name="Xplorea" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorPrimary">@color/green</item>
+    <item name="android:colorAccent">@color/green</item>
+    <item name="android:statusBarColor">@color/green</item>
+    <item name="android:navigationBarColor">@color/green</item>
+    <item name="android:windowBackground">@drawable/splash</item>
+  </style>
+</resources>

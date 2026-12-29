@@ -560,6 +560,21 @@ begin
   return json_build_object('refund', booking.payment_status = 'refund_due');
 end $$;
 
+-- A visitor or partner deletes their own account. Their places in coming visits go to the waiting list.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  visits bigint[];
+  visit bigint;
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and role <> 'admin') then raise exception 'This account cannot be deleted here.'; end if;
+  select array_agg(b.slot_id order by b.slot_id) into visits from public.bookings b join public.slots s on s.id = b.slot_id
+    where b.user_id = auth.uid() and b.status = 'confirmed' and s.starts_at > now();
+  perform 1 from public.slots where id = any (visits) order by id for update;
+  delete from public.profiles where id = auth.uid();
+  foreach visit in array coalesce(visits, '{}') loop perform private.offer_places(visit); end loop;
+end $$;
+
 drop function if exists public.join_waitlist(bigint, integer, text, text, text);
 create or replace function public.join_waitlist(p_slot bigint, p_people integer, p_group text, p_mode text, p_phone text, p_hours integer default null) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -994,7 +1009,7 @@ grant execute on function private.is_admin(), private.partner_ok() to anon, auth
 
 grant execute on function public.quote(bigint, integer, text), public.list_slots(bigint), public.list_places(),
   public.list_businesses(), public.list_comments(bigint, bigint, bigint) to anon, authenticated;
-grant execute on function public.create_booking(bigint, integer, text, text, text, integer), public.cancel_booking(uuid),
+grant execute on function public.create_booking(bigint, integer, text, text, text, integer), public.cancel_booking(uuid), public.delete_my_account(),
   public.join_waitlist(bigint, integer, text, text, text, integer), public.accept_offer(uuid), public.leave_waitlist(uuid), public.my_bookings(),
   public.save_comment(text, integer, bigint, bigint), public.set_thumb(bigint, integer), public.reply_comment(bigint, text), public.admin_lists(),
   public.admin_set_partner(bigint, text), public.admin_set_payment(uuid, text), public.admin_cancel_slot(bigint),

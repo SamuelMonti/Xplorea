@@ -71,6 +71,28 @@
           "value": "geolocation=(self), camera=(), microphone=(), payment=()"
         }
       ]
+    },
+    {
+      "source": "/downloads/(.*).apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"xplorea.apk\""
+        }
+      ]
+    },
+    {
+      "source": "/(images|vendor)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f6ef">
   <meta name="description" content="Discover Bertoua and the East Region of Cameroon. Find places, local makers, and trip inspiration with Xplorea.">
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
 
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/responsive.css">
 
   <style>
     :root {
@@ -769,6 +770,21 @@
     :where(html[data-theme="dark"]) footer { background: #163a2a; color: white; }
     :where(html[data-theme="dark"]) .footer-row p { color: rgba(255,255,255,.72); }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xplorea">
+  <meta property="og:site_name" content="Xplorea">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Xplorea — Find your way to the East">
+  <meta property="og:description" content="Discover Bertoua and the East Region of Cameroon. Find places, local makers, and trip inspiration with Xplorea.">
+  <meta property="og:image" content="https://xplorea.vercel.app/images/app/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://xplorea.vercel.app/visit.html">
+  <meta property="og:url" content="https://xplorea.vercel.app/visit.html">
+  <script src="js/app.js" defer></script>
 </head>
 
 <body>
@@ -828,6 +844,7 @@
         <div class="vb-actions">
           <a class="button hero-book" href="reserve.html" data-vb-book>Book a visit</a>
           <a class="button hero-more" href="destinations.html">See the destinations</a>
+          <a class="button hero-more vb-web-only" href="#app"><svg class="vb-get" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"></path></svg> Download the app</a>
         </div>
 
         <p class="hero-note">Start exploring Bertoua and the surrounding East Region.</p>
@@ -1155,6 +1172,31 @@
       </div>
     </section>
 
+    <section class="vb-section vb-app vb-web-only" id="app">
+      <div class="vb-wrap vb-app-layout">
+        <div>
+          <p class="vb-label">Mobile app</p>
+          <h2 class="vb-title">Xplorea on your phone</h2>
+          <p class="vb-lead">Your bookings, the map and the assistant, one touch away. Free, on Android and iPhone.</p>
+          <div class="vb-app-buttons">
+            <a class="vb-app-button" id="get-android" href="downloads/xplorea.apk" download="xplorea.apk">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"></path></svg>
+              <span><small>Android</small><strong>Download the app (.apk)</strong></span>
+            </a>
+            <button class="vb-app-button" id="get-iphone" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"></path></svg>
+              <span><small>iPhone and iPad</small><strong>Add to the home screen</strong></span>
+            </button>
+          </div>
+          <button class="vb-app-install" id="install-now" type="button" hidden>Or install directly from this browser</button>
+        </div>
+        <div class="vb-phone" aria-hidden="true">
+          <img class="vb-phone-photo" src="images/hero-2.jpg" alt="" loading="lazy">
+          <span class="vb-phone-icon"><img src="images/logo.svg" alt="" width="84" height="84"><b translate="no">Xplorea</b></span>
+        </div>
+      </div>
+    </section>
+
     <section class="vb-section" id="faq">
       <div class="vb-wrap">
         <p class="vb-label">Questions and answers</p>
@@ -1201,6 +1243,9 @@
         <a href="#services">Services</a>
         <a href="signup.html?role=partner">For partners</a>
         <a href="#contact">Contact</a>
+        <a class="vb-web-only" href="#app">Mobile app</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms of use</a>
       </div>
     </div>
   </footer>

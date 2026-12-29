@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="offline_title">Pas de connexion internet</string>
+  <string name="offline_text">Vérifiez vos données mobiles ou le Wi-Fi, puis réessayez.</string>
+  <string name="retry">Réessayer</string>
+  <string name="no_app">Aucune application de ce téléphone ne peut ouvrir ce lien.</string>
+</resources>

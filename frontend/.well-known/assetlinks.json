@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.xplorea.app",
+      "sha256_cert_fingerprints": [
+        "44:9D:E0:85:B8:63:D8:C9:EE:6E:76:19:9B:65:C9:DD:9E:4E:04:E4:21:58:AC:06:E7:A6:7D:61:C6:F3:D3:05"
+      ]
+    }
+  }
+]

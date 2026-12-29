@@ -57,7 +57,10 @@ module.exports = function createApp({ local } = {}) {
       else if (/\.(js|css)$/.test(file)) res.set('Cache-Control', 'no-cache');
     }
   }));
-  app.use((req, res) => res.status(404).type('text').send('Page not found'));
+  app.use((req, res) => {
+    if (!req.accepts('html') || /\.\w+$/.test(req.path) && !req.path.endsWith('.html')) return res.status(404).type('text').send('Page not found');
+    res.status(404).set('Content-Security-Policy', config.policy).sendFile(path.join(FRONTEND, '404.html'));
+  });
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

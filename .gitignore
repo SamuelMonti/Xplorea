@@ -6,3 +6,5 @@ backup-*/
 frontend/js/lib/env.js
 supabase/.temp/
 **/supabase/.temp/
+mobile/.tools/
+mobile/keys/

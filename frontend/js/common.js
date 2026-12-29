@@ -225,6 +225,7 @@
       el("label", { for: "profile-name" }, "Full name"), name, el("label", { for: "profile-phone" }, "Phone number"), phone,
       el("label", { for: "profile-email" }, "Email address"), el("input", { id: "profile-email", type: "email", readonly: true, value: data.session?.user.email || "" }),
       status, el("div", { class: "vb-actions" }, save, el("button", { class: "vb-button vb-button-plain", type: "button", onclick: () => dialog.close() }, "Close")));
+    if (user.role !== "admin") form.append(el("div", { class: "vb-danger" }, el("button", { class: "vb-delete", type: "button", onclick: () => { dialog.close(); askToDelete(); } }, "Delete my account")));
     const dialog = el("dialog", { class: "vb-dialog", "aria-labelledby": "profile-title" }, el("div", { class: "vb-dialog-heading" }, el("h2", { id: "profile-title" }, "My profile")), form);
     dialog.addEventListener("close", () => dialog.remove());
 
@@ -250,6 +251,34 @@
       } catch (error) { status.textContent = error.message; }
       save.disabled = false;
     });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function askToDelete() {
+    const sure = el("input", { type: "checkbox", id: "delete-sure", required: true });
+    const status = el("p", { role: "status" });
+    const button = el("button", { class: "vb-button vb-delete-now", type: "submit" }, "Delete my account");
+    const dialog = el("dialog", { class: "vb-dialog", "aria-labelledby": "delete-title" }, el("h2", { id: "delete-title" }, "Delete my account"),
+      el("form", { onsubmit: async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        status.textContent = "Please wait...";
+        try {
+          // The pictures first: once the account is gone, nobody could remove them.
+          const files = client.storage.from("media");
+          for (const folder of ["avatars", "business"]) {
+            const { data } = await files.list(`${folder}/${window.VB_USER.id}`, { limit: 100 });
+            if (data?.length) await files.remove(data.map((file) => `${folder}/${window.VB_USER.id}/${file.name}`));
+          }
+          await rpc("delete_my_account");
+          await client.auth.signOut({ scope: "local" }).catch(() => {});
+          location.replace("visit.html");
+        } catch (error) { status.textContent = error.message; button.disabled = false; }
+      } }, el("p", {}, "Your profile, bookings, comments and businesses will be deleted for ever."),
+      el("label", { class: "vb-check", for: "delete-sure" }, sure, el("span", {}, "I understand that this cannot be undone.")), status,
+      el("div", { class: "vb-actions" }, button, el("button", { class: "vb-button vb-button-plain", type: "button", onclick: () => dialog.close() }, "Keep my account"))));
+    dialog.addEventListener("close", () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
   }

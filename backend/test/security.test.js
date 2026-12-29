@@ -297,6 +297,19 @@ test('the administrator is told about every change, and nobody else', async () =
   assert.equal(ok(await admin.from('admin_alerts').update({ seen_at: new Date().toISOString() }).eq('id', joined.id).select('id')).length, 1);
 });
 
+test('deleting your own account removes everything, and only yours', async () => {
+  const leaving = await account('leaving@test.cm');
+  ok(await leaving.rpc('save_comment', { p_body: 'Je pars', p_rating: 5 }));
+  assert.ok((await connect().rpc('delete_my_account')).error, 'a guest cannot call it');
+  assert.ok((await visitor.admin.rpc('delete_my_account')).error, 'the administrator stays');
+  ok(await leaving.rpc('delete_my_account'));
+  const people = Object.values(ok(await visitor.admin.rpc('admin_lists'))).filter(Array.isArray).flat();
+  assert.ok(!people.some((one) => one.id === leaving.me.user.id));
+  assert.ok(people.some((one) => one.id === visitor.a.me.user.id));
+  assert.equal(ok(await visitor.admin.from('comments').select('id').eq('user_id', leaving.me.user.id)).length, 0);
+  await account('leaving@test.cm');
+});
+
 test('comments: one thumb each, answers, delete only your own', async () => {
   const { a, b, partner, guest, admin } = visitor;
   const id = ok(await a.rpc('save_comment', { p_body: '<img src=x onerror=alert(1)>', p_rating: 5 }));
