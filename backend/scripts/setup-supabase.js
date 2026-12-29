@@ -33,6 +33,8 @@ project_id = "xplorea"
 [auth]
 site_url = ${text(site)}
 additional_redirect_urls = ${text([...new Set(['http://localhost:3000/**', `${site}/**`])])}
+[auth.rate_limit]
+email_sent = 30
 [auth.email]
 enable_confirmations = true
 [auth.email.smtp]

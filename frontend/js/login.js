@@ -117,6 +117,11 @@
     } else if (data.session && link.type === "recovery") {
       show("password-form", "Choose a new password", "Then you will be signed in.");
     } else if (data.session) {
+      if (link.type === "signup") {
+        // The person has just clicked the link in the confirmation email.
+        notice("info", el("strong", {}, "Your email address is confirmed."), el("p", {}, "Thank you! Your account is opening..."));
+        await new Promise((done) => setTimeout(done, 2500));
+      }
       try { await enter(); } catch (error) { showLogin(); notice("error", error.message); }
     }
   })();

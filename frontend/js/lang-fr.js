@@ -191,6 +191,7 @@ window.VB_FR = {
     "The email service is in test mode: it only delivers to the address of its owner.": "Le service d’e-mails est en mode test : il n’écrit qu’à l’adresse de son propriétaire.",
     "Send the link again": "Renvoyer le lien", "The link has been sent again.": "Le lien a été renvoyé.",
     "One last step: confirm your email address.": "Dernière étape : confirmez votre adresse e-mail.",
+    "Your email address is confirmed.": "Votre adresse e-mail est confirmée.", "Thank you! Your account is opening...": "Merci ! Votre compte s’ouvre...",
     "Your email address is not confirmed yet.": "Votre adresse e-mail n’est pas encore confirmée.",
     "We sent a link to:": "Nous avons envoyé un lien à :", "We sent you a link to confirm your account.": "Nous vous avons envoyé un lien pour confirmer votre compte.",
     "Open this email and click the button: your dashboard will open. Look in your spam folder too.": "Ouvrez cet e-mail et cliquez sur le bouton : votre tableau de bord s’ouvrira. Regardez aussi dans les spams.",
