@@ -301,6 +301,7 @@
       el("a", { href: "my-bookings.html" }, "My bookings", count),
       el("a", { href: "comments.html" }, "Comments and reviews"),
       el("button", { type: "button", "data-open-profile": true }, "My profile"),
+      el("button", { type: "button", class: "vb-web-only", "data-get-app": true }, "Download the app"),
       el("button", { type: "button", onclick: () => logout().catch((error) => { message.textContent = error.message; }) }, "Sign out"),
       message);
     const button = el("button", {
