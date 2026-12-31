@@ -391,6 +391,24 @@ test('the assistant answers from the website’s content', async () => {
   assert.match(await ask('Où dormir ?', 'fr'), /Hotel One|adresse de ce type/);
 });
 
+test('files with a fingerprint reach the visitors unchanged', () => {
+  const { execFileSync } = require('node:child_process');
+  const { createHash } = require('node:crypto');
+  const root = path.join(__dirname, '../..');
+  let checked = 0;
+  for (const page of fs.readdirSync(path.join(root, 'frontend')).filter((name) => name.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(root, 'frontend', page), 'utf8');
+    for (const [, address, wanted] of html.matchAll(/(?:href|src)="([^"]+)"\s+integrity="sha256-([^"]+)"/g)) {
+      const file = `frontend/${address.split('?')[0]}`;
+      assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('base64'), wanted, `${page}: ${file}`);
+      // Git must not change the line ends, or browsers refuse the file online.
+      assert.match(execFileSync('git', ['check-attr', 'text', '--', file], { cwd: root, encoding: 'utf8' }), /text: unset/);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 6);
+});
+
 test('Vercel uses the same security headers as this server', () => {
   const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '../../vercel.json'), 'utf8'));
   const headers = Object.fromEntries(vercel.headers[0].headers.map(({ key, value }) => [key.toLowerCase(), value]));

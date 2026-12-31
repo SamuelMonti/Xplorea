@@ -1,2 +1,6 @@
 * text=auto
 *.bat text eol=crlf
+# Files from other projects: kept byte for byte, because the pages check their fingerprint (integrity).
+frontend/vendor/** -text
+frontend/js/lib/vendor/** -text
+*.apk binary
