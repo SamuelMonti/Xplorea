@@ -198,7 +198,7 @@ button, input, select { font: inherit; }
 
 .role-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -372,9 +372,9 @@ button, input, select { font: inherit; }
   .auth-card { box-shadow: none; }
 }
 
+@media (max-width: 560px) { .role-options { grid-template-columns: 1fr; } }
 @media (max-width: 390px) {
   .auth-card { padding: 23px 18px; }
-  .role-options { grid-template-columns: 1fr; }
 }
 
 /* ---- Dark mode ---- */
@@ -428,3 +428,4 @@ html[data-theme="dark"] :is(.switch-line a, .link-button) { color: #8fd0ae; }
 .notice { margin: 0 0 18px; padding: 14px; border-left: 4px solid var(--vb-accent); border-radius: 8px; color: var(--vb-ink); background: var(--vb-raised); font-size: 14px; line-height: 1.6; animation: vb-toast-in .4s ease; }
 .notice-error { border-left-color: #b93325; }
 .notice a { font-weight: 700; text-decoration: underline; }
+#guide-hint { margin-bottom: 16px; }

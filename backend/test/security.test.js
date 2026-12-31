@@ -310,6 +310,15 @@ test('deleting your own account removes everything, and only yours', async () =>
   await account('leaving@test.cm');
 });
 
+test('three kinds of account: user, guide and partner', async () => {
+  const guide = await account('guide@test.cm', { role: 'partner', businesses: [{ name: 'Paul Guide', type: 'Guide' }] });
+  await account('both@test.cm', { role: 'partner', businesses: [{ name: 'Paul Tours', type: 'Guide' }, { name: 'Hotel Paul', type: 'Hotel' }] });
+  const { users } = ok(await visitor.admin.rpc('admin_lists'));
+  const kind = (email) => users.find((one) => one.email === email).kind;
+  assert.deepEqual([kind('guide@test.cm'), kind('both@test.cm'), kind('told@test.cm')], ['guide', 'partner', 'tourist']);
+  assert.ok((await guide.schema('private').rpc('account_kind', { p_user: guide.me.user.id, p_role: 'admin' })).error);
+});
+
 test('comments: one thumb each, answers, delete only your own', async () => {
   const { a, b, partner, guest, admin } = visitor;
   const id = ok(await a.rpc('save_comment', { p_body: '<img src=x onerror=alert(1)>', p_rating: 5 }));

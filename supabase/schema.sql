@@ -770,17 +770,24 @@ language sql immutable set search_path = '' as $$
   from (select regexp_split_to_array(btrim(p_name), '\s+') as w) x
 $$;
 
+-- What kind of account it is: a guide is a partner who only offers guiding.
+create or replace function private.account_kind(p_user uuid, p_role text) returns text
+language sql stable security definer set search_path = '' as $$
+  select case when p_role = 'partner' and (select bool_and(type = 'Guide') from public.businesses where user_id = p_user) then 'guide' else p_role end
+$$;
+revoke execute on function private.account_kind(uuid, text) from public;
+
 -- Without a place or business: the latest comments about everything.
 create or replace function public.list_comments(p_place bigint default null, p_business bigint default null, p_id bigint default null) returns json
 language sql stable security definer set search_path = '' as $$
   select coalesce(json_agg(x order by x.created_at desc, x.id desc), '[]') from (
-    select c.id, c.rating, c.body, c.created_at, private.short_name(u.full_name) as author, u.avatar, u.role,
+    select c.id, c.rating, c.body, c.created_at, private.short_name(u.full_name) as author, u.avatar, private.account_kind(u.id, u.role) as role,
       coalesce(c.user_id = auth.uid(), false) as mine, p.slug, f.name as place_fr, e.name as place_en, b.business_name,
       (select count(*) from public.comment_likes l where l.comment_id = c.id and l.value = 1) as likes,
       (select count(*) from public.comment_likes l where l.comment_id = c.id and l.value = -1) as dislikes,
       coalesce((select l.value from public.comment_likes l where l.comment_id = c.id and l.user_id = auth.uid()), 0) as my_thumb,
       (select coalesce(json_agg(json_build_object('id', r.id, 'body', r.body, 'created_at', r.created_at, 'author', private.short_name(a.full_name),
-          'avatar', a.avatar, 'role', a.role, 'mine', coalesce(r.user_id = auth.uid(), false)) order by r.created_at, r.id), '[]')
+          'avatar', a.avatar, 'role', private.account_kind(a.id, a.role), 'mine', coalesce(r.user_id = auth.uid(), false)) order by r.created_at, r.id), '[]')
         from public.comments r join public.profiles a on a.id = r.user_id where r.parent_id = c.id) as replies
     from public.comments c join public.profiles u on u.id = c.user_id
     left join public.places p on p.id = c.place_id
@@ -876,7 +883,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   perform private.need_admin();
   return json_build_object(
-    'users', (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.full_name, 'email', u.email, 'phone', p.phone, 'role', p.role,
+    'users', (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.full_name, 'email', u.email, 'phone', p.phone, 'role', p.role, 'kind', private.account_kind(p.id, p.role),
         'avatar', p.avatar, 'created_at', p.created_at) order by p.created_at desc), '[]') from public.profiles p join auth.users u on u.id = p.id),
     'partners', (select coalesce(json_agg(to_jsonb(b) || jsonb_build_object('owner_name', p.full_name, 'email', u.email, 'avatar', p.avatar,
         'has_id_card', exists (select 1 from public.partner_ids i where i.user_id = b.user_id))

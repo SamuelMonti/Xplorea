@@ -84,8 +84,8 @@
   const wanted = PAGE_ROLE[page];
   // The welcome pages are for people who are not signed in. The others go to their dashboard.
   const welcome = ["", "visit.html", "landin.html", "signup.html"].includes(page);
-  // Without an account, only the welcome page, the destinations and the sign-in and sign-up forms can be seen.
-  const members = ["tourist.html", "reserve.html", "my-bookings.html", "comments.html"].includes(page);
+  // A visitor has no account and only sees the welcome page (and the legal pages). With an account, they become a user, a guide or a partner.
+  const members = ["tourist.html", "reserve.html", "my-bookings.html", "comments.html", "destinations.html", "destination.html"].includes(page);
   const guard = (user) => {
     if (members && !user) {
       document.documentElement.hidden = true;

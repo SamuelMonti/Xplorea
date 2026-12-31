@@ -111,7 +111,7 @@
   const starsOf = (rating) => el("span", { class: "stars", role: "img", "aria-label": `${rating} out of 5 stars` }, "★".repeat(rating) + "☆".repeat(5 - rating));
   const personOf = (item, line) => [avatar({ name: item.author, avatar: item.picture || media(item.avatar) }),
     el("div", {}, el("strong", { translate: "no" }, item.author), " ",
-      item.example ? el("span", { class: "vb-tag" }, "Example") : item.role === "partner" ? el("span", { class: "vb-tag" }, "Partner") : null,
+      item.example ? el("span", { class: "vb-tag" }, "Example") : ["partner", "guide"].includes(item.role) ? el("span", { class: "vb-tag" }, item.role === "guide" ? "Guide" : "Partner") : null,
       line ? el("small", { translate: "no" }, line) : null)];
   const day = (item) => date(item.created_at, { dateStyle: "medium" });
 

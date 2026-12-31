@@ -285,6 +285,10 @@ async function selectBusiness(id) {
 
 async function loadBusinesses() {
     businesses = await apiRequest("/api/partners/mine");
+    // Someone who only offers guiding has a guide account.
+    if (businesses.length && businesses.every((item) => item.type === "Guide")) {
+        document.querySelector(".topbar h1").textContent = "Guide Dashboard";
+    }
 
     const wanted =
         new URLSearchParams(location.search).get("business") ||
@@ -391,7 +395,7 @@ function renderReviews(reviews) {
 
     if (count === 0) {
         const emptyMarkup =
-            '<div class="empty-state">No tourist reviews yet.</div>';
+            '<div class="empty-state">No user reviews yet.</div>';
 
         dom.dashboardReviews.innerHTML = emptyMarkup;
         dom.partnerReviews.innerHTML = emptyMarkup;
@@ -495,7 +499,7 @@ async function loadStats() {
     }
 }
 
-const BOOKING_STATUS = { pending: "Waiting for your answer", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled by the visitor" };
+const BOOKING_STATUS = { pending: "Waiting for your answer", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled by the user" };
 
 async function loadBookings() {
     const list = document.getElementById("partnerBookings");

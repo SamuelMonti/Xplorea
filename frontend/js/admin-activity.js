@@ -26,7 +26,7 @@
   };
   const VALUES = {
     pending: "Pending", approved: "Approved", rejected: "Rejected", confirmed: "Confirmed", cancelled: "Cancelled", declined: "Declined", unpaid: "To pay", paid: "Paid", refund_due: "To refund",
-    refunded: "Refunded", tourist: "Visitor", partner: "Partner", admin: "Administrator", open: "Open", closed: "Closed", waiting: "Waiting", offered: "Offered", accepted: "Accepted", expired: "Expired", true: "Yes", false: "No"
+    refunded: "Refunded", tourist: "User", partner: "Partner", admin: "Administrator", open: "Open", closed: "Closed", waiting: "Waiting", offered: "Offered", accepted: "Accepted", expired: "Expired", true: "Yes", false: "No"
   };
   const list = document.getElementById("alert-list");
   const section = document.getElementById("activity-section");

@@ -13,10 +13,10 @@ if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
   const SUBTITLES = {
     dashboard: ["Dashboard", "Welcome back. Here’s what’s happening in Bertoua today."],
     activity: ["Activity", "Everything that changes in the database."],
-    sites: ["Sites", "Manage the places visitors can discover."],
+    sites: ["Sites", "Manage the places users can discover."],
     partners: ["Partners", "Review and manage tourism partners."],
     users: ["Users", "Everyone with an Xplorea account."],
-    reviews: ["Reviews", "What visitors are saying."],
+    reviews: ["Reviews", "What users are saying."],
     bookings: ["Bookings", "Who is coming, when, and what is paid."],
     slots: ["Visits", "Dates and times people can book. 7 people at most."],
     rates: ["Prices", "Price per person and extras, for each place."],
@@ -53,6 +53,7 @@ if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
   }
 
   const { t, avatar } = window.VB;
+  const KINDS = { tourist: "User", guide: "Guide", partner: "Partner", admin: "Administrator" };
 
   // Text typed by a user: shown as it is, never translated.
   function raw(tag, value) {
@@ -143,9 +144,9 @@ if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
     };
     return el("div", "row-actions",
       partner.status === "approved" ? null
-        : actionButton("Approve", "approve", change("approved", `${partner.business_name} is now visible to tourists.`)),
+        : actionButton("Approve", "approve", change("approved", `${partner.business_name} is now visible to users.`)),
       partner.status === "rejected" ? null
-        : actionButton("Reject", "reject", change("rejected", `${partner.business_name} is not shown to tourists.`)));
+        : actionButton("Reject", "reject", change("rejected", `${partner.business_name} is not shown to users.`)));
   }
 
   function renderSites() {
@@ -170,8 +171,8 @@ if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
       partnerName(p, true), p.type || "Not set", p.phone || "Not set", position(p),
       p.price == null ? "Not listed" : `${p.price.toLocaleString()} FCFA`, partnerActions(p)
     ]);
-    fill([$("#users-table-body")], state.users.filter((u) => matches(query, u.name, u.email, u.role)), 4, "No users found.",
-      (u) => [el("div", "site-cell", avatar(u), raw("strong", u.name)), raw("span", u.email), raw("span", u.phone || "—"), el("span", "category-pill", u.role)]);
+    fill([$("#users-table-body")], state.users.filter((u) => matches(query, u.name, u.email, t(KINDS[u.kind] || u.role))), 4, "No users found.",
+      (u) => [el("div", "site-cell", avatar(u), raw("strong", u.name)), raw("span", u.email), raw("span", u.phone || "—"), el("span", "category-pill", KINDS[u.kind] || u.role)]);
     fill([$("#reviews-table-body")], state.reviews.filter((r) => matches(query, r.place_name, r.user_name, r.comment)), 5, "No reviews yet.", (r) => [
       raw("span", r.place_name || "Xplorea"), raw("span", r.user_name), r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "—", raw("span", r.comment || "—"),
       actionButton("Delete", "delete", async () => {

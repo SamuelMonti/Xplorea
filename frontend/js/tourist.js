@@ -183,6 +183,15 @@ function addSiteMarker(site) {
   siteMarkers.set(String(site.id), marker);
 }
 
+// Opens the map wide enough to see every place at once. The top is kept free for the buttons over the map.
+function showAllPlaces() {
+  if (!siteMarkers.size || routeLayer || pin) return;
+  map.invalidateSize({ animate: false });
+  map.fitBounds(L.latLngBounds([...siteMarkers.values()].map((marker) => marker.getLatLng())), {
+    paddingTopLeft: [28, 88], paddingBottomRight: [28, 34], maxZoom: BERT0UA_ZOOM, animate: false
+  });
+}
+
 function createCard(site) {
   const card = document.createElement("article");
   card.className = "site-card";
@@ -341,6 +350,7 @@ async function loadSites() {
 
     sites = result;
     for (const site of sites) addSiteMarker(site);
+    showAllPlaces();
     renderSites();
   } catch (error) {
     console.error("Could not load tourist sites:", error);
@@ -773,7 +783,7 @@ async function openReviews(site) {
   document.getElementById("review-guest").hidden = role === "tourist";
   document.getElementById("review-sign-in").hidden = Boolean(role);
   document.getElementById("review-guest-text").textContent = role
-    ? "Only visitor accounts can write reviews." : "Sign in as a visitor to write a review.";
+    ? "Only user accounts can write reviews here." : "Sign in as a user to write a review.";
   reviewUi.title.textContent = site.name;
   reviewUi.count.textContent = "";
   reviewUi.list.replaceChildren(el("li", {}, "Loading reviews..."));

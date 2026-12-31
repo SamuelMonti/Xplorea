@@ -48,7 +48,7 @@
 
 
         <h2 id="form-title">Join Xplorea</h2>
-        <p class="intro" id="form-intro">Create an account to plan your visit or share your local service.</p>
+        <p class="intro" id="form-intro">Create an account to plan your visit, guide visits or share your local service.</p>
         <div id="notice" role="status"></div>
 
           <form id="register-form">
@@ -60,6 +60,14 @@
                 <label for="role-visitor">
                   <strong>User</strong>
                   <span>Explore places and plan trips.</span>
+                </label>
+              </div>
+
+              <div class="role-option">
+                <input id="role-guide" name="role" type="radio" value="guide">
+                <label for="role-guide">
+                  <strong>Guide</strong>
+                  <span>Lead visits in the East.</span>
                 </label>
               </div>
 
@@ -97,6 +105,8 @@
               <label for="register-phone">Phone number</label>
               <input id="register-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+237 6XX XX XX XX" pattern="[+0-9 .\(\)\-]{6,40}" required>
             </div>
+
+            <p class="hint" id="guide-hint" hidden>Your guide profile is shown to users once the administrator approves it. You will give your ID card number the first time you sign in.</p>
 
             <div class="partner-fields" id="partner-fields" hidden>
               <p class="hint">You will give your ID card number the first time you sign in.</p>
