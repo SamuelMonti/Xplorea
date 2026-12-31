@@ -244,7 +244,8 @@
       save.disabled = true;
       status.textContent = "Please wait...";
       try {
-        window.VB_DB.unwrap(await client.from("profiles").update({ full_name: name.value.trim(), phone: phone.value.trim() || null }).eq("id", user.id));
+        // "Saved" is only shown when the database answers with the changed line.
+        window.VB_DB.unwrap(await client.from("profiles").update({ full_name: name.value.trim().replace(/\s+/g, " "), phone: phone.value.trim() || null }).eq("id", user.id).select("id").single());
         await window.VB_DB.loadUser();
         dialog.close();
         saved();

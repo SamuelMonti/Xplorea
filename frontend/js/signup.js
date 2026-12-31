@@ -90,6 +90,8 @@
     // With a session, login.js opens the dashboard at once (partners first give their ID card number).
     // Without one, Supabase asks for the address to be confirmed with the link sent by email.
     if (!data.session) {
+      // Somebody else (the administrator, for example) was signed in here: their dashboard must not open instead.
+      await client.auth.signOut({ scope: "local" });
       try { sessionStorage.setItem("vb-created", email); sessionStorage.setItem("vb-confirm", "yes"); } catch { /* the sign-in page opens without the message */ }
     }
     location.href = linkTo("login.html");

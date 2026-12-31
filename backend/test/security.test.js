@@ -310,6 +310,28 @@ test('deleting your own account removes everything, and only yours', async () =>
   await account('leaving@test.cm');
 });
 
+test('a new name reaches the profile and the Authentication page', async () => {
+  const { a } = visitor;
+  const { data: { user } } = await a.auth.getUser();
+  const before = ok(await a.from('profiles').select('full_name,phone').eq('id', user.id).single());
+  ok(await a.from('profiles').update({ full_name: 'Lionel New', phone: null }).eq('id', user.id).select('id').single());
+  const meta = (await a.auth.getUser()).data.user.user_metadata;
+  assert.deepEqual([meta.full_name, meta.phone], ['Lionel New', '']);
+  ok(await a.from('profiles').update(before).eq('id', user.id).select('id').single());
+  assert.equal((await a.auth.getUser()).data.user.user_metadata.full_name, before.full_name);
+  // A partner's businesses follow too, never the ID card number.
+  const { partner } = visitor;
+  const seen = async () => (await partner.auth.getUser()).data.user.user_metadata;
+  const [business] = ok(await partner.from('businesses').select('id,business_name').order('id').limit(1));
+  ok(await partner.from('businesses').update({ business_name: 'Hotel Renamed' }).eq('id', business.id).select('id').single());
+  const copy = await seen();
+  assert.ok(copy.businesses.some((one) => one.name === 'Hotel Renamed'));
+  assert.equal(copy.account_type, 'partenaire');
+  assert.deepEqual(Object.keys(copy).filter((key) => /card|identity/i.test(key)), []);
+  ok(await partner.from('businesses').update({ business_name: business.business_name }).eq('id', business.id).select('id').single());
+  assert.ok((await a.schema('private').rpc('account_copy', { p_user: user.id })).error);
+});
+
 test('three kinds of account: user, guide and partner', async () => {
   const guide = await account('guide@test.cm', { role: 'partner', businesses: [{ name: 'Paul Guide', type: 'Guide' }] });
   await account('both@test.cm', { role: 'partner', businesses: [{ name: 'Paul Tours', type: 'Guide' }, { name: 'Hotel Paul', type: 'Hotel' }] });

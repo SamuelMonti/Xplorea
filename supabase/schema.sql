@@ -777,6 +777,35 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function private.account_kind(uuid, text) from public;
 
+-- Supabase > Authentication > Users follows what people change in their account: name, phone, picture, language, businesses.
+-- It is only a copy to look at: the website never trusts it. The ID card number is never copied there.
+create or replace function private.account_copy(p_user uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('full_name', p.full_name, 'phone', coalesce(p.phone, ''), 'avatar', p.avatar, 'lang', p.lang, 'role', p.role,
+    'account_type', case private.account_kind(p.id, p.role) when 'tourist' then 'utilisateur' when 'partner' then 'partenaire' else private.account_kind(p.id, p.role) end,
+    'businesses', (select coalesce(jsonb_agg(jsonb_build_object('name', b.business_name, 'type', b.type, 'status', b.status) order by b.id), '[]') from public.businesses b where b.user_id = p.id))
+  from public.profiles p where p.id = p_user
+$$;
+create or replace function private.copy_account() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  person uuid := case when tg_table_name = 'profiles' then (to_jsonb(new) ->> 'id')::uuid else (coalesce(to_jsonb(new), to_jsonb(old)) ->> 'user_id')::uuid end;
+  copy jsonb := private.account_copy(person);
+begin
+  if copy is not null then
+    update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || copy
+      where id = person and raw_user_meta_data is distinct from coalesce(raw_user_meta_data, '{}'::jsonb) || copy;
+  end if;
+  return null;
+end $$;
+revoke execute on function private.account_copy(uuid), private.copy_account() from public;
+drop trigger if exists copy_account on public.profiles;
+create trigger copy_account after update of full_name, phone, avatar, lang, role on public.profiles for each row execute function private.copy_account();
+drop trigger if exists copy_account on public.businesses;
+create trigger copy_account after insert or delete or update of business_name, type, status on public.businesses for each row execute function private.copy_account();
+update auth.users u set raw_user_meta_data = coalesce(u.raw_user_meta_data, '{}'::jsonb) || private.account_copy(u.id)
+  where private.account_copy(u.id) is not null and u.raw_user_meta_data is distinct from coalesce(u.raw_user_meta_data, '{}'::jsonb) || private.account_copy(u.id);
+
 -- Without a place or business: the latest comments about everything.
 create or replace function public.list_comments(p_place bigint default null, p_business bigint default null, p_id bigint default null) returns json
 language sql stable security definer set search_path = '' as $$
