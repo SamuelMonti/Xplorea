@@ -62,7 +62,6 @@ window.VB_FR = {
     "Like": "J’aime",
     "Lead visits in the East.": "Accompagner des visites dans l’Est.",
     "Your guide profile is shown to users once the administrator approves it. You will give your ID card number the first time you sign in.": "Votre profil de guide sera visible après l’accord de l’administrateur. Vous donnerez votre numéro de carte d’identité à votre première connexion.",
-    "To discover the places, create your account first.": "Pour découvrir les lieux, créez d’abord votre compte.",
     "Guide Dashboard": "Espace guide",
     "Create an account to plan your visit, guide visits or share your local service.": "Créez un compte pour préparer votre visite, guider des visites ou présenter votre service local.",
     "Mobile app": "Application mobile",
