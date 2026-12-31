@@ -1,5 +1,8 @@
 "use strict";
 
+// The exact folder of the map pins: Leaflet can guess it wrongly when its style arrives late.
+if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
+
 const { t, api, el } = window.VB;
 const BERT0UA_CENTER = [4.5779, 13.6846];
 const BERT0UA_ZOOM = 13;

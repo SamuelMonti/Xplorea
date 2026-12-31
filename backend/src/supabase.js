@@ -21,6 +21,8 @@ async function requireUser(req) {
   const token = /^Bearer (\S+)$/.exec(req.get('authorization') || '')?.[1];
   if (!token) fail('Please sign in first.', 401);
   const { data, error } = await asServer().auth.getUser(token);
+  // A wrong SUPABASE_SECRET_KEY is our mistake: do not tell a signed-in person to sign in again.
+  if (/invalid api key/i.test(error?.message)) throw new Error('SUPABASE_SECRET_KEY is refused by Supabase.');
   if (error || !data.user) fail('Please sign in first.', 401);
   const { session_id: sessionId } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
   const profile = unwrap(await asServer().from('profiles').select('id,full_name,role,lang').eq('id', data.user.id).single());

@@ -1,3 +1,6 @@
+// The exact folder of the map pins: Leaflet can guess it wrongly when its style arrives late.
+if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
+
 const { api: apiRequest } = window.VB;
 
 let businesses = [];

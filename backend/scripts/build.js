@@ -23,4 +23,16 @@ if (process.env.VERCEL && address !== ADDRESS) {
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll(ADDRESS, address));
   }
 }
-console.log('Build finished.');
+
+// Stops here when Supabase refuses the secret key: online, nobody could use the assistant or the partner area.
+async function checkKey() {
+  if (!process.env.VERCEL) return;
+  const answer = await fetch(`${config.url}/auth/v1/admin/users?per_page=1`, {
+    headers: { apikey: config.secretKey, Authorization: `Bearer ${config.secretKey}` }, signal: AbortSignal.timeout(15_000)
+  }).catch(() => null);
+  if (answer && [401, 403].includes(answer.status)) {
+    console.error('\n[A FAIRE] SUPABASE_SECRET_KEY est refusée par Supabase. Dans Vercel : Settings > Environment Variables.\nSa valeur est dans backend/.env, après SUPABASE_SECRET_KEY= (elle commence par sb_secret_). Ensuite : Deployments > Redeploy.\n');
+    process.exitCode = 1;
+  } else console.log('Build finished.');
+}
+checkKey();

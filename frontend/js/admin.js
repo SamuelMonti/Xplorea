@@ -1,5 +1,8 @@
 "use strict";
 
+// The exact folder of the map pins: Leaflet can guess it wrongly when its style arrives late.
+if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
+
 // Admin dashboard.
 (() => {
   const BERTOUA = [4.5779, 13.6846];
