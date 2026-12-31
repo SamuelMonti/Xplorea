@@ -317,6 +317,13 @@ test('three kinds of account: user, guide and partner', async () => {
   const kind = (email) => users.find((one) => one.email === email).kind;
   assert.deepEqual([kind('guide@test.cm'), kind('both@test.cm'), kind('told@test.cm')], ['guide', 'partner', 'tourist']);
   assert.ok((await guide.schema('private').rpc('account_kind', { p_user: guide.me.user.id, p_role: 'admin' })).error);
+  // The comments, their answers and the admin page all say who is speaking.
+  const id = ok(await guide.rpc('save_comment', { p_body: 'Said by a guide', p_rating: 5 }));
+  const [said] = ok(await visitor.guest.rpc('list_comments', { p_id: id }));
+  assert.equal(said.role, 'guide');
+  const { reviews } = ok(await visitor.admin.rpc('admin_lists'));
+  assert.equal(reviews.find((one) => one.id === id).user_kind, 'guide');
+  ok(await guide.from('comments').delete().eq('id', id));
 });
 
 test('comments: one thumb each, answers, delete only your own', async () => {

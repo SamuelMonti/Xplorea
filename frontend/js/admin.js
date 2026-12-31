@@ -173,8 +173,8 @@ if (window.L) L.Icon.Default.imagePath = "vendor/leaflet/images/";
     ]);
     fill([$("#users-table-body")], state.users.filter((u) => matches(query, u.name, u.email, t(KINDS[u.kind] || u.role))), 4, "No users found.",
       (u) => [el("div", "site-cell", avatar(u), raw("strong", u.name)), raw("span", u.email), raw("span", u.phone || "—"), el("span", "category-pill", KINDS[u.kind] || u.role)]);
-    fill([$("#reviews-table-body")], state.reviews.filter((r) => matches(query, r.place_name, r.user_name, r.comment)), 5, "No reviews yet.", (r) => [
-      raw("span", r.place_name || "Xplorea"), raw("span", r.user_name), r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "—", raw("span", r.comment || "—"),
+    fill([$("#reviews-table-body")], state.reviews.filter((r) => matches(query, r.place_name, r.user_name, r.comment, t(KINDS[r.user_kind] || ""))), 5, "No reviews yet.", (r) => [
+      raw("span", r.place_name || "Xplorea"), el("div", "review-author", raw("span", r.user_name), KINDS[r.user_kind] ? el("span", "category-pill", KINDS[r.user_kind]) : ""), r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "—", raw("span", r.comment || "—"),
       actionButton("Delete", "delete", async () => {
         if (!confirm(t("Delete this review?"))) return;
         await api(`admin/reviews/${r.id}`, "DELETE");

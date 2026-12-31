@@ -890,7 +890,7 @@ begin
         order by array_position(array['pending', 'approved', 'rejected'], b.status), b.created_at desc), '[]')
       from public.businesses b join public.profiles p on p.id = b.user_id join auth.users u on u.id = b.user_id),
     'reviews', (select coalesce(json_agg(json_build_object('id', c.id, 'rating', c.rating, 'comment', c.body, 'created_at', c.created_at,
-        'user_name', p.full_name, 'place_name', coalesce(t.name, b.business_name)) order by c.created_at desc), '[]')
+        'user_name', p.full_name, 'user_kind', private.account_kind(p.id, p.role), 'place_name', coalesce(t.name, b.business_name)) order by c.created_at desc), '[]')
       from public.comments c join public.profiles p on p.id = c.user_id
       left join public.place_translations t on t.place_id = c.place_id and t.lang = p.lang
       left join public.businesses b on b.id = c.business_id),

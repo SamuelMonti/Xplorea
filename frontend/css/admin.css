@@ -713,3 +713,4 @@ html .brand .brand-mark { border: 0; border-radius: 0; background: none; }
 .alert-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: #1d7a4f; }
 .alert-update .alert-icon { background: #b3690f; }
 .alert-delete .alert-icon { background: #b93325; }
+.review-author { display: grid; justify-items: start; gap: 5px; }
